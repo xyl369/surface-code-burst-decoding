@@ -1,0 +1,22 @@
+# Python / uv
+__pycache__/
+*.py[oc]
+.pytest_cache/
+.venv/
+build/
+dist/
+wheels/
+*.egg-info/
+
+# macOS
+.DS_Store
+._*
+
+# LaTeX intermediates
+manuscript/*.aux
+manuscript/*.out
+manuscript/*.log
+manuscript/*.blg
+manuscript/*.fls
+manuscript/*.fdb_latexmk
+manuscript/*.synctex.gz

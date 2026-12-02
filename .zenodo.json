@@ -1,0 +1,22 @@
+{
+  "title": "Soft-Halo and Bayesian-Convolved Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes",
+  "version": "1.0.0",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Li, Xiaoyi",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0000-0482-2376"
+    }
+  ],
+  "keywords": [
+    "quantum error correction",
+    "surface code",
+    "correlated error bursts",
+    "minimum-weight perfect matching",
+    "Stim",
+    "PyMatching"
+  ]
+}

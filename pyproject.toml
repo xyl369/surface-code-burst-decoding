@@ -1,0 +1,16 @@
+[project]
+name = "surface-code-soft-halo-burst-decoding"
+version = "1.0.0"
+description = "Paired-shot Stim + PyMatching study of hard-halo, soft-halo, and Bayesian-convolved MWPM decoding under imperfectly localized depolarizing and Z-biased phase error bursts in rotated surface codes"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.10.0",
+    "numpy>=2.0.0",
+    "pymatching>=2.3.0",
+    "pytest>=8.0.0",
+    "scipy>=1.14.0",
+    "stim>=1.15.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
