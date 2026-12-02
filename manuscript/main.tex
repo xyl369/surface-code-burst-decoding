@@ -14,27 +14,27 @@
 \setlength{\emergencystretch}{1.4em}
 
 \hypersetup{
-  pdftitle={Soft-Halo and Bayesian-Convolved Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes},
+  pdftitle={Soft-Halo and Bayesian-Marginalized Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes},
   pdfauthor={Xiaoyi Li}
 }
 
-\newcommand{\pfail}{P_{\mathrm{fail}\mid\mathrm{burst}}}
-\newcommand{\pfa}{P_{\mathrm{fail}\mid\mathrm{FA}}}
-\newcommand{\pphys}{p_{\mathrm{phys}}}
-\newcommand{\phalo}{p_{\mathrm{halo}}}
-\newcommand{\ppeak}{p_{\mathrm{peak}}}
-\newcommand{\pdec}{p_{\mathrm{dec}}}
+\newcommand{\aq}{a_q}
 \newcommand{\sigloc}{\sigma_{\mathrm{loc}}}
 \newcommand{\sigb}{\sigma_b}
+\newcommand{\pphys}{p_{\mathrm{phys}}}
+\newcommand{\ppeak}{p_{\mathrm{peak}}}
+\newcommand{\phalo}{p_{\mathrm{halo}}}
+\newcommand{\pdec}{p_{\mathrm{dec}}}
 \newcommand{\tauqp}{\tau_{\mathrm{qp}}}
-\newcommand{\tauphi}{\tau_\phi}
-\newcommand{\aq}{a_q}
+\newcommand{\tauphi}{\tau_{\phi}}
+\newcommand{\pfail}{P_{\mathrm{fail}\mid\mathrm{burst}}}
+\newcommand{\pfa}{P_{\mathrm{fail}\mid\mathrm{FA}}}
 
-\title{\textbf{Soft-Halo and Bayesian-Convolved Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes}}
+\title{\textbf{Soft-Halo and Bayesian-Marginalized Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes}}
 
 \author{
   Xiaoyi Li\thanks{Independent Researcher. Email: \texttt{15528072315a@gmail.com}. ORCID: \href{https://orcid.org/0009-0000-0482-2376}{0009-0000-0482-2376}.} \\
-  \small Independent Theoretical and Computational Researcher
+  \small Independent Researcher
 }
 
 \date{December 2, 2026}
@@ -43,98 +43,92 @@
 \maketitle
 
 \begin{abstract}
-Ionizing radiation and substrate phonon bursts create spatiotemporally correlated error clusters that set logical error floors in superconducting surface codes. While burst-aware minimum-weight perfect matching (MWPM) suppresses failures when the burst epicenter is known, real-time localization incurs spatial error and occasional false alarms. Using $7{,}625{,}000$ paired Stim trajectories ($29{,}800{,}000$ PyMatching evaluations) on rotated surface codes ($d = 5$--$15$), we uncover severe failure modes of hard-erasure halo reweighting and establish tuning-free analytical remedies. First, on single-round maximal depolarizing disks ($p_{\mathrm{core}} = 0.75$) under $1\,\aq$ diagonal shift, hard-halo padding spans from $5.33\times$ gain ($r_b = 1.5\,\aq, d = 5$) to $0.28\times$ degradation ($r_b = 2.5\,\aq, d = 9$; $0.07\times$ under $\sigloc = 1.5\,\aq$ random-site jitter at $d = 11$), with strong lattice anisotropy across $+x$ ($1.08\times$), $+y$ ($0.56\times$), and $+45^\circ$ ($0.23\times$) shifts. Second, on post-gap-engineering $Z$-biased phase tails ($\tauphi = 33$--$396\,\mu\mathrm{s}$, $\sim 25$--$30$ qubits), hard erasure ($\pdec = 0.48$) degrades fidelity to $0.06\times$--$0.28\times$ of burst-blind MWPM and inflates quiet false-alarm failures by $>600\times$. Closed-form Bayesian spatial convolution (noncentral-$\chi^2_2$ for disks; 2D Gaussian for smooth profiles) eliminates free halo hyperparameters, achieves $8.68\times$ gain on $33\,\mu\mathrm{s}$ depolarizing tails ($d = 11$), recovers $87\%$--$96\%$ of oracle gain ($1.81\times$--$2.42\times$) on $396\,\mu\mathrm{s}$ phase bursts (up to $2.50\times$ at $198\,\mu\mathrm{s}$), remains robust across $3\times$ prior miscalibration and $3$-cycle trigger delay, and cuts false-alarm risk by two to three orders of magnitude.
+Ionizing radiation and substrate phonon bursts produce spatiotemporally correlated errors that limit logical fidelity in superconducting surface codes. Reweighting minimum-weight perfect matching (MWPM) edges suppresses burst errors when the burst location is known, but real-time estimators infer the burst center with finite spatial uncertainty and occasional quiet-round false alarms. Using $7.74\times 10^6$ paired circuit-level Stim trajectories on rotated surface codes ($d = 5$--$15$), we evaluate one-shot and two-pass MWPM reweighting across depolarizing disks, multi-round quasiparticle tails, and post-gap-engineering $Z$-biased phase bursts. Expanding an estimated footprint with a hard-erasure halo degrades performance whenever erased crescents narrow healthy boundary clearance on depolarizing disks ($0.28\times$ gain at $r_b = 2.5\,\aq, d = 9$) and across all tested long-tail $Z$-biased phase bursts ($0.06\times$--$0.38\times$ of burst-blind MWPM), while raising quiet-round false-alarm failure rates to $3.7\times 10^{-2}$ at $d = 9$. Marginalizing the calibrated burst profile over a Gaussian localization posterior (yielding a noncentral-$\chi^2_2$ prior for disks and a broadened 2D Gaussian for smooth profiles) avoids ad-hoc halo padding, achieves $8.68\times$ suppression on $33\,\mu\mathrm{s}$ depolarizing tails ($d = 11$) and $1.81\times$--$2.42\times$ ($87\%$--$96\%$ of oracle gain) on $396\,\mu\mathrm{s}$ phase tails, tolerates $3\times$ parameter mismatch, and keeps quiet false-alarm failure rates below $1.8\times 10^{-4}$ ($95\%$ upper bound at $d = 9$). In sensor-free end-to-end tests, syndrome-only burst detection yields empirical localization errors of $0.40$--$0.88\,\aq$ and achieves $1.91\times$--$2.53\times$ suppression via two-pass maximum-a-posteriori localization.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-Superconducting planar surface codes~\cite{Fowler2012} have crossed below the fault-tolerance threshold for uncorrelated physical noise, demonstrating exponential logical error suppression with code distance~\cite{Willow2025}. Yet high-energy ionizing impacts from environmental gamma rays and atmospheric muons inject nonequilibrium phonons into the chip substrate, breaking Cooper pairs and inducing correlated multi-qubit relaxation and dephasing bursts across millimeter-scale footprints~\cite{Vepsalainen2020,Wilen2021,Cardani2021,Martinis2021,McEwen2022,Harrington2025NatComm,Li2025NatComm,Bratrud2025NEXUS}. Hardware mitigation strategies---including normal-metal phonon traps~\cite{Iaia2022}, superconducting gap engineering across Josephson junctions~\cite{McEwen2024PRL,Pinckney2026PRXQ}, substrate phonon barriers with interleaved qubit tiling~\cite{Vallero2026TetrisQ}, and multi-chip distributed erasure architectures~\cite{Xu2022}---dramatically reduce burst severity and rate. Nevertheless, recent measurements on gap-engineered processors show that residual correlated bursts still set a practical logical error floor: on Google's Willow processor, rare anisotropic bursts occurring roughly once per hour affect neighborhoods of $\sim 30$ qubits and decay exponentially over $\sim 400\,\mu\mathrm{s}$, capping repetition-code logical fidelity near $10^{-10}$~\cite{Willow2025}; detailed characterization further established that gap-engineered arrays suppressing $T_1$ relaxation bursts still exhibit negative qubit frequency shifts up to $3\,\mathrm{MHz}$ lasting $\sim 1\,\mathrm{ms}$, producing long-tailed $Z$-biased phase error bursts~\cite{Kurilovich2025PRX}.
+Superconducting planar surface codes~\cite{Fowler2012} now operate below the fault-tolerance threshold for uncorrelated physical gate and measurement errors~\cite{Willow2025}. High-energy impacts from ambient $\gamma$ rays and cosmic-ray muons, however, deposit energy in the device substrate and generate nonequilibrium phonons that break Cooper pairs across millimeter-scale regions~\cite{Vepsalainen2020,Wilen2021,Cardani2021,Martinis2021,McEwen2022,Harrington2025NatComm,Li2025NatComm,Bratrud2025NEXUS}. Hardware countermeasures---normal-metal phonon traps~\cite{Iaia2022}, Josephson-junction gap engineering~\cite{McEwen2024PRL,Pinckney2026PRXQ}, substrate trenches with interleaved qubit layouts~\cite{Vallero2026TetrisQ}, and multi-chip modular erasure coding~\cite{Xu2022}---substantially reduce impact rates and $T_1$ relaxation dropouts. Even so, residual correlated bursts still set logical error floors in gap-engineered arrays: on Google's Willow processor, bursts occurring roughly once per hour span neighborhoods of $\sim 30$ qubits and decay over $\sim 400\,\mu\mathrm{s}$, limiting repetition-code error rates near $10^{-10}$~\cite{Willow2025}. Subsequent Ramsey and spin-echo characterization by Kurilovich \textit{et al.}~\cite{Kurilovich2025PRX} showed that although gap engineering suppresses $T_1$ crashes, elevated quasiparticle density near the junction induces negative qubit frequency shifts of up to $3\,\mathrm{MHz}$ lasting $\sim 1\,\mathrm{ms}$, producing correlated $Z$-biased phase errors.
 
-Software and architectural responses to correlated bursts span sensor-assisted impact flagging~\cite{Orrell2021}, dynamic code deformation and lattice-surgery routing~\cite{Suzuki2022Q3DE,Sane2023QCE,Chadwick2024QCE,Kim2026LatticeSurgery}, and burst-aware decoding~\cite{Tan2026PRA,Nayak2026IterDec}. Tan \textit{et al.}~\cite{Tan2026PRA} analyzed rotated surface codes under single-round spatially uniform bursts, demonstrating substantial logical-error suppression when minimum-weight perfect matching (MWPM) edge weights are updated using known burst timing (inferred online from syndrome Hamming weights in Appendix~B of Ref.~\cite{Tan2026PRA}). Nayak \textit{et al.}~\cite{Nayak2026IterDec} introduced iterative variational expectation-maximization (EM) decoding to jointly infer latent quasiparticle fields and error chains. Very recently, Kim~\cite{Kim2026LatticeSurgery} analyzed burst protection during lattice-surgery CNOT operations and pointed out a crucial operational caveat: at rare physical impact rates ($\sim 1\,\mathrm{hr}^{-1}$), quiet-round false alarms from an estimated-burst trigger can introduce excess logical errors that outweigh conditional burst-decoding gains.
+Decoder- and compiler-level responses to such events include acoustic or charge sensor flagging~\cite{Orrell2021}, dynamic code deformation and burst-aware lattice surgery~\cite{Suzuki2022Q3DE,Sane2023QCE,Chadwick2024QCE,Kim2026LatticeSurgery}, and burst-adapted syndrome decoding~\cite{Tan2026PRA,Nayak2026IterDec}. Tan \textit{et al.}~\cite{Tan2026PRA} showed that updating MWPM edge weights during single-round spatially uniform bursts restores effective fault-tolerant distance when burst timing is inferred from per-round syndrome Hamming weights. Nayak \textit{et al.}~\cite{Nayak2026IterDec} developed an iterative variational expectation-maximization (EM) decoder that jointly estimates latent quasiparticle profiles and Pauli errors. More recently, Kim~\cite{Kim2026LatticeSurgery} examined burst protection during lattice-surgery CNOT operations and highlighted a practical operational trade-off: at realistic impact rates ($\sim 1\,\mathrm{hr}^{-1}$), quiet-round false alarms from an imperfect burst detector can introduce more logical errors than conditional reweighting removes.
 
-Between idealized oracle localization and computationally heavier multi-pass iterative solvers lies the practical real-time regime of \emph{one-shot detector-error-model (DEM) reweighting}, where a low-latency syndrome monitor or on-chip phonon sensor supplies an estimated burst center $\hat{\mathbf{r}}$ (and onset cycle $\hat{t}_0$) with finite spatial localization uncertainty $\sigloc \sim 0.5$--$1.5$ qubit lattice spacings ($\aq$). A natural heuristic in this setting is \emph{hard-erasure halo padding}: dilating the nominal burst radius $r_b \to r_b + \Delta r$ and setting all qubit error priors inside the padded disk to maximal depolarization ($\pdec = 0.75$) or maximal dephasing ($\pdec \approx 0.50$) so that the true burst core is guaranteed to lie inside the erased footprint.
+Between idealized oracle localization and multi-iteration variational inference lies low-latency detector-error-model (DEM) reweighting~\cite{Higgott2022PyMatching,Higgott2025SparseBlossom,Gidney2021Stim}, where a syndrome monitor or on-chip sensor provides an estimated epicenter $\hat{\mathbf{r}}$ and onset round $\hat{t}_0$ with spatial uncertainty $\sigloc \sim 0.4$--$1.0$ data-qubit spacings ($\aq$). A common heuristic when $\hat{\mathbf{r}}$ is uncertain is hard-erasure halo padding: expanding the nominal burst radius $r_b \to r_b + \Delta r$ and assigning near-erasure probability ($\pdec \approx 0.75$ for depolarizing noise or $\pdec \approx 0.50$ for dephasing noise) across the enlarged disk so that the true core remains covered.
 
-In this work, we demonstrate via $7{,}625{,}000$ unique circuit-level trajectories ($29{,}800{,}000$ paired PyMatching~\cite{Higgott2022PyMatching,Higgott2025SparseBlossom} evaluations in Stim~\cite{Gidney2021Stim} injected at full six-decimal spatial-weight precision) that hard-erasure halo padding suffers catastrophic failure modes across both conditional burst decoding and quiet-round false alarms, and we establish tuning-free closed-form Bayesian spatial convolutions that resolve both hazards simultaneously:
-\begin{enumerate}
-  \item \textbf{Anisotropic Hard-Halo Percolation Degradation Trap:} On single-round maximal depolarizing disks ($p_{\mathrm{core}} = 0.75$) under an exact $|\delta\mathbf{r}| = 1.0\,\aq$ diagonal localization shift, hard-halo padding ($+1\,\aq, \pdec = 0.75$) swings from $5.33\times$ gain ($r_b = 1.5\,\aq, d = 5$) down to $0.28\times$ net \emph{degradation} ($r_b = 2.5\,\aq, d = 9$), worsening to $0.07\times$ under $\sigloc = 1.5\,\aq$ random-site jitter at $d = 11$. By comparing $+x$, $+y$, and $+45^\circ$ shifts on identical trajectories, we show that this percolation trap is governed by rotated-surface-code boundary anisotropy ($1.08\times$ along boundary-parallel $+x$ vs.\ $0.56\times$ along boundary-normal $+y$ and $0.23\times$ along $+45^\circ$ at $r_b = 2.5\,\aq, d = 9$), and map the continuous log-likelihood-ratio (LLR) optimality curve of conservative \emph{soft-halo} priors.
-  \item \textbf{Tuning-Free Bayesian Convolution and Latent-Center Limit:} Marginalizing the spatial burst profile analytically over $\mathbf{r}_0 \sim \mathcal{N}(\hat{\mathbf{r}}, \sigloc^2 \mathbf{I}_2)$ yields closed-form per-qubit priors---an exact noncentral chi-squared CDF $F_{\chi'^2_2}$ for hard-disk bursts and an exact variance-summed 2D Gaussian for smooth profiles---requiring zero ad-hoc halo padding or penalty tuning. Evaluated with $100$-site cluster bootstrap confidence intervals across random 2D chip impacts, Bayesian convolution achieves up to $3.83\times$ gain at $\sigloc = 0.5\,\aq$ ($d = 11$), stays above break-even at $\sigloc = 1.0\,\aq$, and cleanly delineates the \emph{latent-center independence breakdown} above $\sigloc \approx 1.0\,\aq$ where iterative latent-variable inference~\cite{Nayak2026IterDec} becomes necessary.
-  \item \textbf{Long-Tail Phase Bursts, Quiet-Round False-Alarm Immunity, and Prior Robustness:} On multi-round Ta/Al depolarizing tails ($\tauqp = 1.1$--$33\,\mu\mathrm{s}$~\cite{Li2025NatComm}, truncated strictly at $p_{\mathrm{dep}} < 2\times 10^{-3}$) and post-gap-engineering Willow/Kurilovich $Z$-biased phase bursts ($\tauphi = 33$--$396\,\mu\mathrm{s}$, $\sim 25$--$30$ qubits~\cite{Willow2025,Kurilovich2025PRX}), hard erasure ($\pdec = 0.48$) degrades conditional logical fidelity to $0.06\times$--$0.28\times$ of burst-blind MWPM, whereas 2D Gaussian Bayesian convolution achieves $8.68\times$ gain on $33\,\mu\mathrm{s}$ depolarizing tails ($d = 11$) and $1.81\times$--$2.42\times$ gain on $396\,\mu\mathrm{s}$ phase tails ($87\%$--$96\%$ of oracle gain; up to $2.50\times$ at $198\,\mu\mathrm{s}$). Crucially, directly addressing Ref.~\cite{Kim2026LatticeSurgery}, we evaluate quiet-round false alarms and miscalibrated priors: while a false-alarm hard-erasure trigger on quiet $d = 9$ $X$-memory inflates logical failures by $1{,}831\times$ ($1 \to 1{,}831$ in $50{,}000$ shots), soft-halo ($1$ failure) and 2D Gaussian Bayesian convolution ($3$ failures; $0$ in $40{,}000$ shots at $d = 11$) suppress false-alarm excess risk by $>600\times$, while retaining $1.67\times$--$1.88\times$ burst gain across $0.33\times$--$3.0\times$ amplitude mismatch, $0.5\times$--$2.0\times$ decay-time mismatch, and $1$--$3$ cycle onset trigger latency.
-\end{enumerate}
+Here we evaluate this regime systematically across $7{,}740{,}000$ paired circuit-level Stim trajectories ($30{,}095{,}000$ PyMatching decodes). First, we show that hard-erasure halo padding often degrades logical fidelity below burst-blind MWPM: on single-round depolarizing disks, its performance depends strongly on boundary clearance and discrete lattice-shell alignment, while on moderate-amplitude post-gap-engineering $Z$-phase tails ($\ppeak = 0.04$--$0.09$), overwriting informative log-likelihood-ratio (LLR) weights across hundreds of rounds reduces gain to $0.06\times$--$0.38\times$ and creates severe vulnerability to quiet-round false alarms. Second, we show that standard Bayesian marginalization of calibrated disk or Gaussian burst profiles over a Gaussian localization posterior $\mathcal{N}(\hat{\mathbf{r}}, \sigloc^2 \mathbf{I}_2)$ eliminates ad-hoc halo dilation and penalty parameters, remains insensitive to $3\times$ miscalibration of $(\ppeak, \tau)$ and $1$--$3$ cycle onset delays, and keeps quiet-round false-alarm failure rates close to the burst-blind baseline. Third, we implement a sensor-free end-to-end pipeline combining syndrome burst detection, empirical centroid or two-pass maximum-a-posteriori (MAP) epicenter estimation, and lookup-table MWPM decoding, directly measuring empirical syndrome localization errors ($\hat{\sigma}_{\mathrm{loc}} = 0.40$--$0.88\,\aq$) and confirming net error suppression without external impact sensors.
 
 \section{Circuit-Level Burst Noise Models}
 \label{sec:models}
 
-All simulations employ rotated planar surface-code memory circuits generated in Stim v1.16.0~\cite{Gidney2021Stim} under standard circuit-level depolarizing noise of uniform physical rate $\pphys$: single- and two-qubit Clifford depolarization, pre-round data-qubit idle depolarization, post-reset bit flips, and pre-measurement bit flips all occur with probability $\pphys$ ($\pphys = 10^{-3}$ in Suites~2--4; $\pphys \in [10^{-3}, 5\times 10^{-3}]$ in Suite~1). Throughout, $\aq$ denotes the nearest-neighbor data-qubit spacing ($1\,\aq = 2$ Stim coordinate units), and one QEC cycle corresponds to $t_{\mathrm{cyc}} = 1.1\,\mu\mathrm{s}$~\cite{Willow2025}. In Stim's \texttt{rotated\_memory\_z} layout, logical $Z$ strings connect the top and bottom ($y$) boundaries while logical $X$ strings connect the left and right ($x$) boundaries (and conversely for \texttt{rotated\_memory\_x}).
+We simulate rotated planar surface-code memory circuits generated in Stim v1.16.0~\cite{Gidney2021Stim} under standard circuit-level depolarizing background noise of rate $\pphys$: single- and two-qubit Clifford gates, pre-round data-qubit idles, resets, and measurements each incur faults at probability $\pphys$ ($\pphys = 10^{-3}$ in Suites~2--4; $\pphys \in [10^{-3}, 5\times 10^{-3}]$ in Suite~1). Nearest-neighbor data qubits are separated by $1\,\aq$ ($2$ Stim coordinate units), with data qubits at odd integer Stim coordinates and stabilizer ancillas at even integer coordinates---displaced by $(\pm \tfrac{1}{2}, \pm \tfrac{1}{2})\,\aq$ along $\pm 45^\circ$ from adjacent data qubits. One QEC cycle corresponds to $t_{\mathrm{cyc}} = 1.1\,\mu\mathrm{s}$~\cite{Willow2025}. In \texttt{rotated\_memory\_z}, logical $Z$ strings run between the top and bottom ($y$) boundaries, so logical $Z$-memory failures are caused by $X$-error chains spanning $y_{\min}$ to $y_{\max}$ (and conversely for \texttt{rotated\_memory\_x}).
 
-For full circuit-level reproducibility, bursts are injected into the unrolled Stim circuit across active rounds $t \in [t_0, t_0 + L_{\mathrm{act}} - 1]$ at six-decimal spatial-weight precision (zero coarse weight binning) around each ancilla measurement-and-reset (\texttt{MR}) instruction. Given per-qubit spatial envelope $w_q \in [0, 1]$ and round amplitude $p_{\mathrm{round}}(t) = \ppeak \exp[-(t - t_0)/\tau_{\mathrm{cyc}}]$ (with $\exp(\cdot) \equiv 1$ for single-round bursts), each active round applies: (i) pre-measurement and post-reset ancilla bit-flip errors \texttt{X\_ERROR}$(\min(0.4999, \alpha_{\mathrm{anc}} p_{\mathrm{round}}(t) w_a))$ bracketing \texttt{MR}, and (ii) post-\texttt{MR} data-qubit errors across three physical burst classes:
+Bursts are injected into the unrolled Stim circuit over active rounds $t \in [t_0, t_0 + L_{\mathrm{act}} - 1]$ using continuous per-qubit spatial envelopes $w_q \in [0, 1]$ rounded only to $10^{-6}$ around each ancilla measurement-and-reset (\texttt{MR}) layer. With round amplitude $p_{\mathrm{round}}(t) = \ppeak \exp[-(t - t_0)/\tau_{\mathrm{cyc}}]$ ($\exp(\cdot) \equiv 1$ for single-round bursts), each active round applies pre-measurement and post-reset ancilla bit flips \texttt{X\_ERROR}$(\min(0.4999, \alpha_{\mathrm{anc}} p_{\mathrm{round}}(t) w_a))$ bracketing \texttt{MR}, followed by data-qubit errors for three burst classes:
 
 \subsection{Class I: Single-Round Maximal Depolarizing Disks}
-Following Refs.~\cite{McEwen2022,Tan2026PRA}, a single-round ($L_{\mathrm{act}} = 1$) burst at $t_0 = \lfloor d/2 \rfloor$ centered at $\mathbf{r}_0$ sets $w_q = \mathbf{1}_{\|\mathbf{r}_q - \mathbf{r}_0\| \le r_b}$ with $\ppeak = p_{\mathrm{core}} = 0.75$ (\texttt{DEPOLARIZE1}$(0.7499\,w_d)$ on data qubits and $\alpha_{\mathrm{anc}} = 2/3$ matching the $X/Y$ flip marginal on ancillas). We evaluate $Z$-memory circuits ($R = d$ rounds) across $r_b \in \{1.5, 2.0, 2.5, 3.0\}\,\aq$ ($9, 13, 21, 29$ data qubits at patch center) and $d \in \{5, 7, 9, 11, 13, 15\}$.
+Following Refs.~\cite{McEwen2022,Tan2026PRA}, a single-round ($L_{\mathrm{act}} = 1$) burst at $t_0 = \lfloor d/2 \rfloor$ centered at $\mathbf{r}_0$ sets $w_q = \mathbf{1}_{\|\mathbf{r}_q - \mathbf{r}_0\| \le r_b}$ with $\ppeak = p_{\mathrm{core}} = 0.75$ (\texttt{DEPOLARIZE1}$(0.7499\,w_d)$ on data qubits and $\alpha_{\mathrm{anc}} = 2/3$ matching the $X/Y$ marginal on ancillas). We evaluate $Z$-memory circuits ($R = d$ rounds) over $r_b \in \{1.5, 2.0, 2.5, 3.0\}\,\aq$ ($9, 13, 21, 29$ data qubits at patch center) and $d \in \{5, 7, 9, 11, 13, 15\}$.
 
 \subsection{Class II: Multi-Round Exponentially Decaying Depolarizing Tails}
-In un-gap-engineered Al/Ta devices, phonon-induced quasiparticles relax exponentially over $\tauqp \approx 21$--$36\,\mu\mathrm{s}$~\cite{Li2025NatComm}. We inject a disk footprint $w_q = \mathbf{1}_{\|\mathbf{r}_q - \mathbf{r}_0\| \le r_b}$ ($r_b = 1.5\,\aq, \ppeak = 0.50, \alpha_{\mathrm{anc}} = 2/3$) with per-cycle depolarizing probability
+In un-gap-engineered Al/Ta arrays, phonon-induced quasiparticles relax over $\tauqp \approx 21$--$36\,\mu\mathrm{s}$~\cite{Li2025NatComm}. We inject a disk footprint $w_q = \mathbf{1}_{\|\mathbf{r}_q - \mathbf{r}_0\| \le r_b}$ ($r_b = 1.5\,\aq, \ppeak = 0.50, \alpha_{\mathrm{anc}} = 2/3$) with per-cycle depolarizing probability
 \begin{equation}
   p_{\mathrm{dep}}(\mathbf{r}_i, t) = \ppeak \, \mathbf{1}_{\|\mathbf{r}_i - \mathbf{r}_0\| \le r_b} \exp\!\left(-\frac{t - t_0}{\tau_{\mathrm{cyc}}}\right), \quad t_0 \le t < t_0 + L_{\mathrm{act}},
   \label{eq:depol_tail}
 \end{equation}
-comparing a single-cycle reference ($\tau_{\mathrm{cyc}} = 1, L_{\mathrm{act}} = 1$, $1.1\,\mu\mathrm{s}$) against multi-round tails $\tau_{\mathrm{cyc}} \in \{5, 18, 30\}$ cycles ($\tauqp \in \{5.5, 19.8, 33.0\}\,\mu\mathrm{s}$) strictly truncated once $p_{\mathrm{dep}}(t) < 2\times 10^{-3}$ ($L_{\mathrm{act}} \in \{29, 101, 167\}$ cycles, total circuit depths $R = \max(2d+4, L_{\mathrm{act}}+8) \in [14, 175]$ rounds).
+comparing a single-cycle reference ($\tau_{\mathrm{cyc}} = 1, L_{\mathrm{act}} = 1$, $1.1\,\mu\mathrm{s}$) against multi-round decays $\tau_{\mathrm{cyc}} \in \{5, 18, 30\}$ cycles ($\tauqp \in \{5.5, 19.8, 33.0\}\,\mu\mathrm{s}$) truncated once $p_{\mathrm{dep}}(t) < 2\times 10^{-3}$ ($L_{\mathrm{act}} \in \{29, 101, 167\}$ cycles, total circuit depths $R = \max(2d+4, L_{\mathrm{act}}+8) \in [14, 175]$ rounds).
 
 \subsection{Class III: Post-Gap-Engineering Long-Tail \texorpdfstring{$Z$}{Z}-Biased Phase Bursts}
-Junction gap engineering suppresses $T_1$ crashes~\cite{McEwen2024PRL,Pinckney2026PRXQ}, leaving negative frequency shifts ($\Delta f \lesssim 3\,\mathrm{MHz}$, $\sim 400\,\mu\mathrm{s}$--$1\,\mathrm{ms}$) over $\sim 25$--$30$ qubits that induce strongly $Z$-biased phase errors~\cite{Willow2025,Kurilovich2025PRX}. We simulate $X$-memory rotated surface codes (\texttt{rotated\_memory\_x}) under a 2D Gaussian spatial footprint truncated at $3.5\sigb$:
+Junction gap engineering suppresses $T_1$ crashes~\cite{McEwen2024PRL,Pinckney2026PRXQ} while leaving quasi-static negative frequency shifts ($\Delta f \lesssim 3\,\mathrm{MHz}$, $\sim 400\,\mu\mathrm{s}$--$1\,\mathrm{ms}$) across $\sim 25$--$30$ qubits~\cite{Willow2025,Kurilovich2025PRX}. In controlled flux-shift injection experiments on surface-code check circuits, Kurilovich \textit{et al.}~\cite{Kurilovich2025PRX} (Sec.~V.B and Appendix~H, Figs.~6 and 14) measured per-cycle detection probabilities $p_{\mathrm{det}} = 2 p_{\mathrm{meas}}(1 - p_{\mathrm{meas}})$ rising from $2\%$ above background (with spin-echoed idles) to $17\%$ (un-echoed) at $\delta f_q = -1\,\mathrm{MHz}$, corresponding to effective per-cycle phase-flip probabilities $p_Z \approx 0.01$--$0.095$ for typical $|\delta f_q| \sim 0.5$--$1.0\,\mathrm{MHz}$ core shifts. To represent this regime in stabilizer simulation, we simulate rotated $X$-memory codes (\texttt{rotated\_memory\_x}) under a 2D Gaussian spatial profile truncated at $3.5\sigb$:
 \begin{equation}
   p_Z(\mathbf{r}_i, t) = \ppeak \exp\!\left(-\frac{\|\mathbf{r}_i - \mathbf{r}_0\|^2}{2\sigb^2}\right) \exp\!\left(-\frac{t - t_0}{\tau_{\mathrm{cyc}}}\right), \quad p_X(\mathbf{r}_i, t) = \eta_Z^{-1}\,p_Z(\mathbf{r}_i, t),
   \label{eq:phase_tail}
 \end{equation}
-with $r_{\mathrm{FWHM}/2} = 1.8\,\aq$ ($\sigb = 1.8/\sqrt{2\ln 2} \approx 1.529\,\aq$, affecting $21$ qubits above half-maximum and $69$ qubits above $10\%$ peak, matching Ref.~\cite{Willow2025}), phase bias $\eta_Z = 20$ ($5\%$ residual $X$ error on data qubits and $\alpha_{\mathrm{anc}} = 0.35$ ancilla measurement/reset flip coupling), $\ppeak \in \{0.04, 0.06, 0.09\}$, and $\tau_{\mathrm{cyc}} \in \{30, 80, 180, 360\}$ cycles ($\tauphi \in \{33, 88, 198, 396\}\,\mu\mathrm{s}$, active windows $L_{\mathrm{act}} \in \{50, 120, 220, 360\}$ cycles, total depths $R = L_{\mathrm{act}} + 8 = 58$--$368$ rounds).
+with half-maximum radius $r_{\mathrm{FWHM}/2} = 1.8\,\aq$ ($\sigb = 1.8/\sqrt{2\ln 2} \approx 1.529\,\aq$, affecting $21$ qubits above half-maximum and $69$ above $10\%$ peak~\cite{Willow2025}), phase bias $\eta_Z = 20$ ($5\%$ residual $X$ component on data qubits and $\alpha_{\mathrm{anc}} = 0.35$ ancilla flip coupling), $\ppeak \in \{0.04, 0.06, 0.09\}$ bracketing the measured Kurilovich detection range, and $\tau_{\mathrm{cyc}} \in \{30, 80, 180, 360\}$ cycles ($\tauphi \in \{33, 88, 198, 396\}\,\mu\mathrm{s}$, active windows $L_{\mathrm{act}} \in \{50, 120, 220, 360\}$ cycles, total depths $R = L_{\mathrm{act}} + 8 = 58$--$368$ rounds). Coherent multi-round phase interference and non-computational leakage are discussed as model limitations in Sec.~\ref{sec:discussion}.
 
-\section{LLR Percolation, Tuning-Free Bayesian Convolution, and False-Alarm Bounds}
+\section{Edge Weights, Spatial Marginalization, and Risk Bounds}
 \label{sec:theory}
 
-\subsection{Anisotropic LLR Percolation and Syndrome Erasure}
-In MWPM decoding over a DEM graph $G = (V, E)$, each independent fault edge $e \in E$ with marginal probability $q_e \in (0, 1/2)$ carries LLR weight $w_e = \ln[(1 - q_e)/q_e]$. When $\hat{\mathbf{r}} = \mathbf{r}_0 + \delta\mathbf{r}$ is shifted by $\delta\mathbf{r}$, a hard-erasure halo sets $\pdec = 0.75$ (depolarizing) or $\pdec = 0.48$ (dephasing) across $\|\mathbf{r}_i - \hat{\mathbf{r}}\| \le r_b + \Delta r$. Two distinct mechanisms trigger logical degradation:
-\begin{enumerate}
-  \item \textbf{Anisotropic Boundary Percolation:} Setting $q_e \to 1/2$ drives $w_e \to 0$ across diameter $2(r_b + \Delta r)$, assigning zero traversal cost to healthy qubits in the \emph{false-positive crescent} ($\|\mathbf{r}_i - \hat{\mathbf{r}}\| \le r_b + \Delta r$ but $\|\mathbf{r}_i - \mathbf{r}_0\| > r_b$). On a finite rotated surface code of distance $d$, logical $Z$-memory failure requires an $X$-error chain connecting the two $Z$-logical boundaries ($y = y_{\min}$ and $y = y_{\max}$). Consequently, a shift $\delta\mathbf{r}$ projected toward a $Z$-logical boundary ($+y$) or along the $+45^\circ$ lattice diagonal erases healthy qubits directly along the shortest logical-operator axis, collapsing the residual healthy gap $d_{\mathrm{eff}}$, whereas a shift purely parallel to the $Z$-boundaries ($+x$) preserves vertical clearance.
-  \item \textbf{Multi-Round Syndrome Erasure and Quiet False-Alarm Vulnerability:} On moderate-amplitude phase tails ($\ppeak = 0.04$--$0.09$), true burst qubits retain informative LLR weights $w_{\mathrm{true}} \approx 2.3$--$3.2$ nats; overwriting them with $\pdec = 0.48$ ($w_{\mathrm{dec}} \approx 0.08$ nats) across hundreds of rounds severs space-time syndrome matching. Worse still, if a detector false alarm triggers hard erasure during a \emph{quiet} window (no physical burst), carving a zero-weight cylinder through normal $\pphys = 10^{-3}$ background noise allows sparse background faults to percolate into logical errors.
-\end{enumerate}
+\subsection{Boundary Clearance and Syndrome Erasure under Hard-Halo Padding}
+In MWPM decoding over a DEM graph $G = (V, E)$, an independent fault edge $e \in E$ with marginal probability $q_e \in (0, 1/2)$ has LLR weight $w_e = \ln[(1 - q_e)/q_e]$. When an estimated center $\hat{\mathbf{r}} = \mathbf{r}_0 + \delta\mathbf{r}$ is displaced by $\delta\mathbf{r}$, a hard-erasure halo sets $\pdec = 0.75$ (depolarizing) or $\pdec = 0.48$ (dephasing) across $\|\mathbf{r}_i - \hat{\mathbf{r}}\| \le r_b + \Delta r$. Two effects cause this heuristic to fail:
 
-\subsection{Soft-Halo Regularization and Hyperparameter-Free Bayesian Convolution}
-Replacing $\pdec \to 0.75$ with a conservative \emph{soft-halo} prior $\phalo \in (\pphys, 0.5)$ keeps $w_{\mathrm{halo}} > 0$, attracting burst syndromes into the suspect disk while penalizing false-positive boundary leaps. To eliminate manual tuning of $\Delta r$ and $\phalo$, we marginalize the spatial burst profile $f(\mathbf{r} - \mathbf{r}_0)$ analytically over an isotropic Gaussian localization posterior $\mathbf{r}_0 \mid \hat{\mathbf{r}} \sim \mathcal{N}(\hat{\mathbf{r}}, \sigloc^2 \mathbf{I}_2)$:
+First, setting $q_e \to 1/2$ drives $w_e \to 0$ across healthy qubits in the false-positive crescent ($\|\mathbf{r}_i - \hat{\mathbf{r}}\| \le r_b + \Delta r$ with $\|\mathbf{r}_i - \mathbf{r}_0\| > r_b$). On a finite $Z$-memory patch of distance $d$, logical failure occurs when $X$ errors link the top and bottom $Z$-boundaries ($y_{\min}$ and $y_{\max}$). Shifting $\hat{\mathbf{r}}$ along $+y$ (toward a $Z$-boundary) reduces the remaining healthy vertical gap on that side by $|\delta y|$ relative to a boundary-parallel $+x$ shift of the same size. For diagonal shifts, discrete lattice geometry introduces an additional shell effect: depending on whether $r_b + \Delta r$ is an integer or half-integer multiple of $\aq$, displacing $\hat{\mathbf{r}}$ toward $(\pm \tfrac{1}{2}, \pm \tfrac{1}{2})\,\aq$ either misses extremal axial data sites or encloses extra half-integer stabilizer ancillas.
+
+Second, on moderate-amplitude phase bursts ($\ppeak = 0.04$--$0.09$), affected qubits retain substantial positive LLR weights ($w_{\mathrm{true}} \approx 2.3$--$3.2$ nats). Overwriting them with $\pdec = 0.48$ ($w_{\mathrm{dec}} \approx 0.08$ nats) over $50$--$360$ rounds discards space-time syndrome correlations inside the footprint. Moreover, if a detector false alarm triggers $\pdec = 0.48$ during a quiet burst-free window, the resulting low-weight cylinder allows sparse $\pphys = 10^{-3}$ background faults to form logical chains.
+
+\subsection{Soft-Halo Regularization and Analytic Spatial Marginalization}
+Replacing $\pdec \to 0.75$ with a moderate uniform prior $\phalo \in (\pphys, 0.5)$ keeps $w_{\mathrm{halo}} > 0$ and prevents zero-cost shortcuts across healthy qubits, at the cost of choosing $(\Delta r, \phalo)$ empirically. A standard Bayesian alternative is to marginalize the spatial burst profile $f(\mathbf{r} - \mathbf{r}_0)$ over an isotropic Gaussian localization posterior $\mathbf{r}_0 \mid \hat{\mathbf{r}} \sim \mathcal{N}(\hat{\mathbf{r}}, \sigloc^2 \mathbf{I}_2)$:
 \begin{equation}
   \bar{p}_i = \int_{\mathbb{R}^2} f(\mathbf{r}_i - \mathbf{r}_0)\,\frac{\exp\!\left(-\|\mathbf{r}_0 - \hat{\mathbf{r}}\|^2 / 2\sigloc^2\right)}{2\pi\sigloc^2}\,d^2\mathbf{r}_0.
   \label{eq:bayes_conv_def}
 \end{equation}
-Equation~\eqref{eq:bayes_conv_def} yields exact closed forms for both canonical footprints:
+For the disk and 2D Gaussian profiles of Sec.~\ref{sec:models}, Eq.~\eqref{eq:bayes_conv_def} evaluates in closed form to
 \begin{align}
   \bar{p}_i^{(\mathrm{disk})} &= \ppeak \, F_{\chi'^2_2}\!\left(\frac{r_b^2}{\sigloc^2};\,\lambda_i = \frac{\|\mathbf{r}_i - \hat{\mathbf{r}}\|^2}{\sigloc^2}\right), \label{eq:bayes_disk} \\
   \bar{p}_i^{(\mathrm{Gauss})} &= \ppeak\,\frac{\sigb^2}{\sigb^2 + \sigloc^2}\exp\!\left(-\frac{\|\mathbf{r}_i - \hat{\mathbf{r}}\|^2}{2(\sigb^2 + \sigloc^2)}\right), \label{eq:bayes_gauss}
 \end{align}
-where $F_{\chi'^2_2}(x; \lambda)$ is the exact noncentral-$\chi^2_2$ CDF (truncated cleanly beyond $r_b + 4\sigloc$ or $4\sqrt{\sigb^2 + \sigloc^2}$). Notice that Eq.~\eqref{eq:bayes_gauss} simultaneously broadens the variance to $\sigb^2 + \sigloc^2$ and dilutes the peak prior by $\sigb^2 / (\sigb^2 + \sigloc^2)$, preventing overconfident erasure. While Eqs.~\eqref{eq:bayes_disk}--\eqref{eq:bayes_gauss} take device-calibrated physical burst scales $(r_b \text{ or } \sigb, \sigloc, \ppeak, \tau_{\mathrm{cyc}})$ as inputs, they introduce \emph{zero} ad-hoc decoder hyperparameters, and Sec.~\ref{sec:results_false_alarm} demonstrates high insensitivity to $3\times$ miscalibration of $(\ppeak, \tau_{\mathrm{cyc}})$.
+where $F_{\chi'^2_2}(x; \lambda)$ is the cumulative distribution function of the noncentral $\chi^2$ distribution with two degrees of freedom (truncated beyond $r_b + 4\sigloc$ or $4\sqrt{\sigb^2 + \sigloc^2}$). Equation~\eqref{eq:bayes_gauss} broadens the spatial variance to $\sigb^2 + \sigloc^2$ while attenuating the peak prior by $\sigb^2 / (\sigb^2 + \sigloc^2)$. Note that Eqs.~\eqref{eq:bayes_disk}--\eqref{eq:bayes_gauss} still require calibrated physical burst and localization scales $(r_b \text{ or } \sigb, \sigloc, \ppeak, \tau_{\mathrm{cyc}})$; their practical advantage is eliminating ad-hoc halo padding parameters while remaining insensitive to $3\times$ miscalibration of $(\ppeak, \tau_{\mathrm{cyc}})$ (Sec.~\ref{sec:results_false_alarm}).
 
-\subsection{Latent-Center Factorization Gap and Unconditional False-Alarm Criterion}
+\subsection{Factorization Limit, Two-Pass MAP Refinement, and False-Alarm Bound}
 \label{sec:latent_limit}
-Two analytical bounds govern practical deployment. First, the true conditional noise law is a mixture over a single shared epicenter $\mathbf{r}_0$, whereas one-shot MWPM requires a factorized edge prior:
+One-shot MWPM requires a factorized product prior over edges, whereas marginalizing over a shared unknown center $\mathbf{r}_0$ produces a correlated mixture:
 \begin{equation}
   P(\mathbf{e} \mid \hat{\mathbf{r}}) = \int_{\mathbb{R}^2} \left[\prod_i P(e_i \mid \mathbf{r}_0)\right] p(\mathbf{r}_0 \mid \hat{\mathbf{r}})\,d^2\mathbf{r}_0 \neq \prod_i \bar{p}_i(e_i).
   \label{eq:factorization_gap}
 \end{equation}
-When $\sigloc \gtrsim 1.0$--$1.5\,\aq$ on high-amplitude disks ($p_{\mathrm{core}} = 0.75$), $\prod_i \bar{p}_i$ assigns elevated error weight simultaneously to opposite sides of $\hat{\mathbf{r}}$, inducing a \emph{latent-center independence breakdown} resolved only by conservative soft priors or iterative latent-center inference~\cite{Nayak2026IterDec}.
+When $\sigloc$ exceeds roughly $1\,\aq$ on high-amplitude disks ($p_{\mathrm{core}} = 0.75$), $\prod_i \bar{p}_i$ simultaneously down-weights edges on opposite sides of $\hat{\mathbf{r}}$, degrading one-shot performance. A lightweight two-pass remedy (evaluated end-to-end in Sec.~\ref{sec:results_e2e}) first estimates $(\hat{\mathbf{r}}_{\mathrm{MAP}}, \hat{t}_0)$ from the observed detector syndrome vector $\mathbf{s}$ by maximizing the spatial detector log-likelihood $\sum_j [s_j \ln p_j(\mathbf{r}') + (1 - s_j)\ln(1 - p_j(\mathbf{r}'))]$ over candidate centers $\mathbf{r}'$, shrinking effective $\sigloc$ before invoking PyMatching.
 
-Second, addressing Kim's rare-event risk question~\cite{Kim2026LatticeSurgery}, consider windows of length $W$ with small physical burst probability $p_B \ll 1$, quiet burst-blind failure probability $P_{\mathrm{fail},0}$, conditional burst failure $\pfail^{(\mathrm{dec})}$ (assuming detected bursts), and quiet false-alarm probability $p_{\mathrm{FA}}$ inducing failure $\pfa^{(\mathrm{dec})}$. A burst-aware decoder achieves lower \emph{unconditional} logical risk than burst-blind MWPM if and only if
+To quantify Kim's rare-event false-alarm trade-off~\cite{Kim2026LatticeSurgery}, consider operational windows with small physical burst probability $p_B \ll 1$, quiet burst-blind failure probability $P_{\mathrm{fail},0}$, conditional burst failure $\pfail^{(\mathrm{dec})}$ (for detected bursts), and quiet false-alarm probability $p_{\mathrm{FA}}$ inducing conditional failure $\pfa^{(\mathrm{dec})}$. Unconditional logical error falls below burst-blind MWPM if and only if
 \begin{equation}
   p_{\mathrm{FA}} < p_{\mathrm{FA}}^* \equiv \frac{p_B}{1 - p_B}\,\frac{\pfail^{(\mathrm{blind})} - \pfail^{(\mathrm{dec})}}{\pfa^{(\mathrm{dec})} - P_{\mathrm{fail},0}}.
   \label{eq:pfa_star}
 \end{equation}
-Hence minimizing the quiet excess false-alarm risk $\Delta P_{\mathrm{FA}} = \pfa^{(\mathrm{dec})} - P_{\mathrm{fail},0}$ is just as critical as maximizing conditional burst suppression.
 
 \section{Paired-Shot and Cluster-Bootstrap Methodology}
 \label{sec:methods}
 
-Every comparison across Suites~2--4 uses strict \emph{common-random-number paired-shot evaluation}: Stim samples $N$ detector-syndrome and observable realizations once from the true circuit, and all candidate decoders decode the \emph{exact same} syndrome matrix. Across all suites, we evaluate $7{,}625{,}000$ unique circuit trajectories and $29{,}800{,}000$ paired PyMatching invocations (Table~\ref{tab:budget}). We report exact failure counts $k_{\mathrm{dec}}$, discordance counts $(n_{\mathrm{helped}}, n_{\mathrm{hurt}})$, $95\%$ Wilson score CIs on failure probabilities, and $95\%$ paired bootstrap CIs ($2{,}000$ multinomial resamples) on $G = k_{\mathrm{blind}} / k_{\mathrm{dec}}$. For Suite~2C ($100$ random 2D impact sites $\times 600$ shots), CIs on $G$ are computed via $4{,}000$-draw \emph{site-level cluster bootstrap} (resampling the $100$ sites with replacement) to capture spatial site-to-site variance across the patch. Whenever $k_{\mathrm{dec}} = 0$, finite gain ratios are omitted and replaced by the exact one-sided $95\%$ Clopper-Pearson upper bound $P_{\mathrm{UB},95} = 1 - 0.05^{1/N}$.
+All comparisons across Suites~2--4 use common-random-number paired evaluation: Stim samples $N$ detector-syndrome and observable realizations once from the physical burst circuit, and every candidate decoder decodes the identical syndrome matrix. Table~\ref{tab:budget} summarizes the $7{,}740{,}000$ unique trajectories ($30{,}095{,}000$ decoder calls). We report failure counts $k_{\mathrm{dec}}$, $95\%$ Wilson confidence intervals (CIs) on failure probabilities, and $95\%$ paired bootstrap CIs ($2{,}000$ multinomial resamples of paired outcomes) on gain $G = k_{\mathrm{blind}} / k_{\mathrm{dec}}$. For random-site sweeps (Suites~2C and 4C), CIs on $G$ use $4{,}000$-draw site-level cluster bootstrap resampling across impact sites to account for spatial patch-position variance. Zero-failure points ($k_{\mathrm{dec}} = 0$) are reported via the one-sided $95\%$ Clopper-Pearson upper bound $P_{\mathrm{UB},95} = 1 - 0.05^{1/N}$.
 
 \begin{table}[t]
 \centering
-\caption{Simulation budget across all paired-shot Stim/PyMatching suites ($\pphys = 10^{-3}$ in Suites~2--4; $t_{\mathrm{cyc}} = 1.1\,\mu\mathrm{s}$; exact six-decimal continuous spatial weights).}
+\caption{Simulation budget across paired-shot Stim/PyMatching suites ($\pphys = 10^{-3}$ in Suites~2--4; $t_{\mathrm{cyc}} = 1.1\,\mu\mathrm{s}$).}
 \label{tab:budget}
 \small
 \begin{tabular}{@{}llrr@{}}
@@ -143,15 +137,16 @@ Suite & Physical Scope & Trajectories & Decoder Evals \\
 \midrule
 1 & Baseline $\Lambda$ calibration ($Z, X$; $d=3$--$9$) & 3,100,000 & 3,100,000 \\
 2A & Single-round disk sweep ($d=5$--$15$, $+45^\circ$) & 1,620,000 & 8,100,000 \\
-2A-Aniso & Shift-direction anisotropy ($+x, +y, +45^\circ$) & 240,000 & 2,640,000 \\
+2A-Aniso & Shift-direction comparison ($+x, +y, +45^\circ$) & 240,000 & 2,640,000 \\
 2B & Continuous Soft-Halo $p_{\mathrm{halo}}$ sweep (10 pts) & 320,000 & 4,160,000 \\
 2C & 2D random die hits (100-site cluster CI) & 720,000 & 3,600,000 \\
 3A & Multi-round Ta/Al depol.\ tails ($p_{\mathrm{end}} < 2\times 10^{-3}$) & 600,000 & 3,000,000 \\
 3B & Post-gap $Z$-phase tails (33--396\,$\mu$s) & 365,000 & 2,190,000 \\
-4A & Quiet-round false-alarm immunity ($Z, X$) & 630,000 & 2,650,000 \\
+4A & Quiet-round false-alarm evaluation ($Z, X$) & 630,000 & 2,650,000 \\
 4B & Prior mismatch ($0.33\times$--$3\times$) \& trigger delay & 30,000 & 360,000 \\
+4C & Blind end-to-end syndrome trigger \& two-pass MAP & 115,000 & 295,000 \\
 \midrule
-\textbf{Total} & \textbf{All suites (reproducible fixed seeds)} & \textbf{7,625,000} & \textbf{29,800,000} \\
+Total & All suites (fixed seeds) & 7,740,000 & 30,095,000 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -160,60 +155,60 @@ Suite & Physical Scope & Trajectories & Decoder Evals \\
 \label{sec:results}
 
 \subsection{Baseline Threshold and Suppression Calibration (Suite~1)}
-Suite~1 calibrates burst-free scaling $\varepsilon_L(d) = A_0 \Lambda^{-(d+1)/2}$ across $d \in \{3, 5, 7, 9\}$ ($3.1\times 10^6$ shots). Weighted log-linear fits yield $\Lambda_Z = 8.44 \pm 1.22$ ($A_0 = 0.0181$) at $\pphys = 10^{-3}$, $4.72 \pm 0.42$ at $2\times 10^{-3}$, $3.12 \pm 0.11$ at $3\times 10^{-3}$, and $1.99 \pm 0.03$ at $5\times 10^{-3}$; for $X$-memory, $\Lambda_X = 6.88 \pm 1.92$ ($A_0 = 0.0130$) at $10^{-3}$ and $1.86 \pm 0.03$ at $5\times 10^{-3}$, bracketing the experimental Willow factor $\Lambda = 2.14 \pm 0.02$~\cite{Willow2025}.
+Suite~1 fits burst-free logical error scaling $\varepsilon_L(d) = A_0 \Lambda^{-(d+1)/2}$ across $d \in \{3, 5, 7, 9\}$ ($3.1\times 10^6$ shots). Weighted log-linear regression yields $\Lambda_Z = 8.44 \pm 1.22$ ($A_0 = 0.0181$) at $\pphys = 10^{-3}$, $4.72 \pm 0.42$ at $2\times 10^{-3}$, $3.12 \pm 0.11$ at $3\times 10^{-3}$, and $1.99 \pm 0.03$ at $5\times 10^{-3}$; for $X$-memory, $\Lambda_X = 6.88 \pm 1.92$ ($A_0 = 0.0130$) at $10^{-3}$ and $1.86 \pm 0.03$ at $5\times 10^{-3}$, consistent with circuit-level MWPM thresholds near $\pphys \approx 0.7\%$.
 
-\subsection{Hard-Halo Trap, Lattice Shift Anisotropy, and Continuous Soft-Halo Optimality (Suites~2A and 2B)}
+\subsection{Single-Round Disks, Shift Geometry, and Soft-Halo Sweep (Suites~2A and 2B)}
 \label{sec:results_soft_halo}
 
-Figure~\ref{fig:fig1} and Table~\ref{tab:suite2a} summarize Suite~2A across single-round maximal depolarizing disks ($p_{\mathrm{core}} = 0.75$) under an exact $|\delta\mathbf{r}| = 1.0\,\aq$ shift along the $+45^\circ$ lattice diagonal ($\delta\mathbf{r} = (+1/\sqrt{2}, +1/\sqrt{2})\,\aq$). While Hard-Halo padding ($+1\,\aq, \pdec = 0.75$) yields $5.33\times$ gain $[5.11, 5.56]$ at $(r_b = 1.5\,\aq, d = 5)$ and $2.67\times$ $[2.58, 2.77]$ at $(r_b = 2.5\,\aq, d = 7)$, it suffers severe \emph{net degradation} once healthy boundary clearance becomes critical: $0.47\times$ $[0.44, 0.51]$ at $(r_b = 1.5\,\aq, d = 7)$ ($1{,}690$ vs.\ $802$ blind errors), $0.28\times$ $[0.26, 0.31]$ at $(r_b = 2.5\,\aq, d = 9)$ ($2{,}037$ vs.\ $578$ blind errors---a $3.5\times$ increase in logical failure), and $0.73\times$ $[0.55, 0.95]$ at $(r_b = 2.5\,\aq, d = 11)$. In contrast, injecting continuous unquantized weights enables both Soft-Halo ($\phalo = 0.09$) and tuning-free Bayesian convolution (Eq.~\eqref{eq:bayes_disk}, $\sigloc = 1.0\,\aq$) to eliminate degradation completely across every $(r_b, d)$ point with $k_{\mathrm{blind}} \ge 25$, with Bayesian convolution reaching $5.97\times$ $[5.73, 6.23]$ at $(1.5\,\aq, d=5)$, $3.61\times$ $[3.47, 3.75]$ at $(2.5\,\aq, d=7)$, and $1.44\times$ $[1.30, 1.61]$ at $(2.5\,\aq, d=9)$ (surpassing Soft-Halo's $1.32\times$).
+Figure~\ref{fig:fig1} and Table~\ref{tab:suite2a} report Suite~2A for single-round maximal depolarizing disks ($p_{\mathrm{core}} = 0.75$) under a $|\delta\mathbf{r}| = 1.0\,\aq$ diagonal shift ($\delta\mathbf{r} = (+1/\sqrt{2}, +1/\sqrt{2})\,\aq$). Hard-Halo padding ($+1\,\aq, \pdec = 0.75$) provides $5.33\times$ $[5.11, 5.56]$ suppression at $(r_b = 1.5\,\aq, d = 5)$ and $2.67\times$ $[2.58, 2.77]$ at $(r_b = 2.5\,\aq, d = 7)$, where the true burst already spans most of the patch, but degrades below Burst-Blind MWPM at intermediate radii: $G = 0.47\times$ $[0.44, 0.51]$ at $(1.5\,\aq, d = 7)$ ($1{,}690$ vs.\ $802$ blind errors), $0.28\times$ $[0.26, 0.31]$ at $(2.5\,\aq, d = 9)$ ($2{,}037$ vs.\ $578$ errors), and $0.73\times$ $[0.55, 0.95]$ at $(2.5\,\aq, d = 11)$. Both Soft-Halo ($\phalo = 0.09$) and noncentral-$\chi^2_2$ Bayesian marginalization (Eq.~\eqref{eq:bayes_disk}, $\sigloc = 1.0\,\aq$) avoid degradation across all $(r_b, d)$ points, with Bayesian marginalization reaching $5.97\times$ $[5.73, 6.23]$ at $(1.5\,\aq, d=5)$, $3.61\times$ $[3.47, 3.75]$ at $(2.5\,\aq, d=7)$, and $1.44\times$ $[1.30, 1.61]$ at $(2.5\,\aq, d=9)$.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{../figures/fig1_hard_halo_trap_vs_bayes.pdf}
-  \caption{Single-round maximal depolarizing disk bursts ($p_{\mathrm{core}} = 0.75$) under exact $|\delta\mathbf{r}| = 1.0\,\aq$ diagonal ($+45^\circ$) shift (Suite~2A, $60\mathrm{k}$--$100\mathrm{k}$ paired shots/point). (a) Conditional burst failure $\pfail$ versus distance $d$ at $r_b = 2.5\,\aq$. Hard-Halo ($+1\,\aq, p = 0.75$, red dash-dotted) exhibits a pronounced degradation shoulder at $d = 9$ ($0.28\times$, $3.5\times$ worse than Burst-Blind), while Soft-Halo ($p = 0.09$, blue) and tuning-free Bayesian convolution ($\sigloc = 1\,\aq$, green) suppress errors cleanly ($1.32\times$ and $1.44\times$). (b) Paired gain $G = P_{\mathrm{blind}} / P_{\mathrm{dec}}$ across $(r_b, d)$ regimes with $k_{\mathrm{blind}} \ge 30$ ($95\%$ paired bootstrap CIs).}
+  \caption{Single-round maximal depolarizing disk bursts ($p_{\mathrm{core}} = 0.75$) under $|\delta\mathbf{r}| = 1.0\,\aq$ diagonal ($+45^\circ$) shift (Suite~2A, $60\mathrm{k}$--$100\mathrm{k}$ paired shots/point). (a) Conditional burst failure $\pfail$ versus distance $d$ at $r_b = 2.5\,\aq$. (b) Paired gain $G = P_{\mathrm{blind}} / P_{\mathrm{dec}}$ across $(r_b, d)$ regimes with $k_{\mathrm{blind}} \ge 30$ ($95\%$ paired bootstrap CIs).}
   \label{fig:fig1}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
-\caption{Selected Suite~2A paired-shot counts and gains $G = k_{\mathrm{blind}}/k_{\mathrm{dec}}$ ($95\%$ paired bootstrap CIs) for single-round maximal disk bursts ($p_{\mathrm{core}} = 0.75$, exact $|\delta\mathbf{r}| = 1.0\,\aq$ along $+45^\circ$). Values $< 1.0$ denote net degradation relative to Burst-Blind MWPM.}
+\caption{Selected Suite~2A paired-shot counts and gains $G = k_{\mathrm{blind}}/k_{\mathrm{dec}}$ ($95\%$ paired bootstrap CIs) for single-round maximal disk bursts ($p_{\mathrm{core}} = 0.75$, $|\delta\mathbf{r}| = 1.0\,\aq$ along $+45^\circ$). Values $< 1.0$ indicate higher error rate than Burst-Blind MWPM.}
 \label{tab:suite2a}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}cccccccccc@{}}
 \toprule
-$r_b\,[\aq]$ & $d$ & $N_{\mathrm{shots}}$ & Blind $k$ & \multicolumn{2}{c}{Hard-Halo ($+1\,\aq, p=0.75$)} & \multicolumn{2}{c}{Soft-Halo ($+1\,\aq, p=0.09$)} & \multicolumn{2}{c}{Bayesian-Convolved ($\sigloc=1\,\aq$)} \\
+$r_b\,[\aq]$ & $d$ & $N_{\mathrm{shots}}$ & Blind $k$ & \multicolumn{2}{c}{Hard-Halo ($+1\,\aq, p=0.75$)} & \multicolumn{2}{c}{Soft-Halo ($+1\,\aq, p=0.09$)} & \multicolumn{2}{c}{Bayesian-Marginalized ($\sigloc=1\,\aq$)} \\
 \cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
  & & & & $k$ & $G$ [95\% CI] & $k$ & $G$ [95\% CI] & $k$ & $G$ [95\% CI] \\
 \midrule
-1.5 & 5  & 60,000  & 12,980 & 2,434 & 5.33 [5.11, 5.56] & 4,340 & 2.99 [2.91, 3.08] & 2,174 & \textbf{5.97} [5.73, 6.23] \\
-1.5 & 7  & 60,000  & 802    & 1,690 & \textbf{0.47} [0.44, 0.51] & 541 & 1.48 [1.36, 1.62] & 415 & \textbf{1.93} [1.75, 2.14] \\
-1.5 & 9  & 60,000  & 45     & 48    & \textbf{0.94} [0.61, 1.39] & 21  & 2.14 [1.43, 3.58] & 18  & \textbf{2.50} [1.56, 4.54] \\
-2.0 & 7  & 60,000  & 5,044  & 2,857 & 1.77 [1.69, 1.84] & 3,073 & 1.64 [1.59, 1.70] & 1,732 & \textbf{2.91} [2.78, 3.05] \\
-2.0 & 9  & 60,000  & 278    & 222   & 1.25 [1.07, 1.46] & 131   & \textbf{2.12} [1.78, 2.53] & 147 & 1.89 [1.61, 2.25] \\
-2.5 & 7  & 60,000  & 9,275  & 3,471 & 2.67 [2.58, 2.77] & 4,684 & 1.98 [1.93, 2.04] & 2,570 & \textbf{3.61} [3.47, 3.75] \\
-2.5 & 9  & 60,000  & 578    & 2,037 & \textbf{0.28} [0.26, 0.31] & 438 & 1.32 [1.20, 1.47] & 401 & \textbf{1.44} [1.30, 1.61] \\
-2.5 & 11 & 100,000 & 76     & 104   & \textbf{0.73} [0.55, 0.95] & 51  & 1.49 [1.15, 1.98] & 48  & \textbf{1.58} [1.17, 2.18] \\
-3.0 & 9  & 60,000  & 4,847  & 3,398 & 1.43 [1.37, 1.49] & 3,529 & 1.37 [1.33, 1.42] & 2,376 & \textbf{2.04} [1.96, 2.13] \\
-3.0 & 11 & 100,000 & 491    & 453   & 1.08 [0.96, 1.22] & 306   & \textbf{1.60} [1.43, 1.82] & 309 & 1.59 [1.41, 1.80] \\
-3.0 & 13 & 100,000 & 44     & 31    & 1.42 [0.93, 2.20] & 19    & \textbf{2.32} [1.50, 3.75] & 19  & \textbf{2.32} [1.50, 3.87] \\
+1.5 & 5  & 60,000  & 12,980 & 2,434 & 5.33 [5.11, 5.56] & 4,340 & 2.99 [2.91, 3.08] & 2,174 & 5.97 [5.73, 6.23] \\
+1.5 & 7  & 60,000  & 802    & 1,690 & 0.47 [0.44, 0.51] & 541   & 1.48 [1.36, 1.62] & 415   & 1.93 [1.75, 2.14] \\
+1.5 & 9  & 60,000  & 45     & 48    & 0.94 [0.61, 1.39] & 21    & 2.14 [1.43, 3.58] & 18    & 2.50 [1.56, 4.54] \\
+2.0 & 7  & 60,000  & 5,044  & 2,857 & 1.77 [1.69, 1.84] & 3,073 & 1.64 [1.59, 1.70] & 1,732 & 2.91 [2.78, 3.05] \\
+2.0 & 9  & 60,000  & 278    & 222   & 1.25 [1.07, 1.46] & 131   & 2.12 [1.78, 2.53] & 147   & 1.89 [1.61, 2.25] \\
+2.5 & 7  & 60,000  & 9,275  & 3,471 & 2.67 [2.58, 2.77] & 4,684 & 1.98 [1.93, 2.04] & 2,570 & 3.61 [3.47, 3.75] \\
+2.5 & 9  & 60,000  & 578    & 2,037 & 0.28 [0.26, 0.31] & 438   & 1.32 [1.20, 1.47] & 401   & 1.44 [1.30, 1.61] \\
+2.5 & 11 & 100,000 & 76     & 104   & 0.73 [0.55, 0.95] & 51    & 1.49 [1.15, 1.98] & 48    & 1.58 [1.17, 2.18] \\
+3.0 & 9  & 60,000  & 4,847  & 3,398 & 1.43 [1.37, 1.49] & 3,529 & 1.37 [1.33, 1.42] & 2,376 & 2.04 [1.96, 2.13] \\
+3.0 & 11 & 100,000 & 491    & 453   & 1.08 [0.96, 1.22] & 306   & 1.60 [1.43, 1.82] & 309   & 1.59 [1.41, 1.80] \\
+3.0 & 13 & 100,000 & 44     & 31    & 1.42 [0.93, 2.20] & 19    & 2.32 [1.50, 3.75] & 19    & 2.32 [1.50, 3.87] \\
 \bottomrule
 \end{tabular}%
 }
 \end{table*}
 
-Crucially, Suite~2A-Aniso ($80{,}000$ paired shots per row) isolates the geometric origin of this trap by comparing unit shifts ($|\delta\mathbf{r}| = 1.0\,\aq$) along $+x$ (parallel to $Z$-boundaries), $+y$ (normal to $Z$-boundaries), and $+45^\circ$ on the exact same burst trajectories. At $(r_b = 2.5\,\aq, d = 9)$ ($652$ blind errors; $86$ oracle errors), shifting along $+x$ leaves vertical $Z$-boundary distance unchanged and produces no Hard-Halo trap ($603$ errors, $G = 1.08\times$; Bayesian $2.13\times$). Shifting along $+y$ narrows the $Z$-boundary gap and drives Hard-Halo into degradation ($1{,}158$ errors, $G = 0.56\times$), while shifting along $+45^\circ$ simultaneously captures extra discrete diagonal lattice shells inside $r_b + 1\,\aq$, plunging Hard-Halo to $G = 0.23\times$ ($2{,}777$ errors, vs.\ Bayesian $1.30\times$). The same directional ordering holds at $(r_b = 1.5\,\aq, d = 7)$ ($+x$: $1.77\times$; $+y$: $0.87\times$; $+45^\circ$: $0.43\times$) and $(r_b = 2.0\,\aq, d = 9)$ ($+x$: $0.96\times$; $+y$: $0.47\times$; $+45^\circ$: $1.34\times$).
+To separate boundary-clearance effects from discrete grid alignment, Suite~2A-Aniso ($80{,}000$ paired shots per configuration) compares $|\delta\mathbf{r}| = 1.0\,\aq$ shifts along $+x$ (parallel to $Z$-boundaries), $+y$ (toward the upper $Z$-boundary), and $+45^\circ$ on identical trajectories. Because $+x$ and $+y$ land on symmetry-equivalent data sites, they erase identical numbers of data and ancilla qubits ($21$ data and $16$ ancillas at $r_b = 1.5$; $29$ and $32$ at $r_b = 2.0$; $37$ and $32$ at $r_b = 2.5$), yet $+y$ narrows vertical $Z$-boundary clearance by $1\,\aq$ and consistently yields lower Hard-Halo gain than $+x$ across all three cases: $0.87\times$ vs.\ $1.77\times$ at $(1.5\,\aq, d = 7)$, $0.47\times$ vs.\ $0.96\times$ at $(2.0\,\aq, d = 9)$, and $0.56\times$ vs.\ $1.08\times$ at $(2.5\,\aq, d = 9)$. By contrast, the $+45^\circ$ shift depends on discrete shell commensurability: at half-integer halo radii $r_b + 1 = 2.5\,\aq$ and $3.5\,\aq$, shifting toward $(\tfrac{1}{2}, \tfrac{1}{2})\,\aq$ retains the full $4\,\aq$ and $6\,\aq$ vertical span while enclosing $3$ and $7$ additional stabilizer ancillas ($39$ vs.\ $32$ at $r_b = 2.5$), lowering Hard-Halo gain to $0.43\times$ and $0.23\times$; conversely, at integer halo radius $r_b + 1 = 3.0\,\aq$ ($r_b = 2.0, d = 9$), the irrational diagonal shift misses the extremal axial $(0, \pm 3)\,\aq$ data sites, shrinking the vertical erased span from $6\,\aq$ to $5\,\aq$ and raising Hard-Halo gain to $1.34\times$.
 
-Suite~2B ($80{,}000$ paired shots/curve, Fig.~\ref{fig:fig2}(a)) maps continuous uniform priors $\phalo \in [0.005, 0.75]$ without spatial weight quantization. Even tiny priors $\phalo \in [0.005, 0.015]$ already yield substantial gains ($1.43\times$--$1.50\times$ at $r_b = 2.5, d = 9, |\delta\mathbf{r}| = 1.0\,\aq$, and $1.33\times$ at $|\delta\mathbf{r}| = 1.5\,\aq$), peaking at $2.10\times$ ($\phalo = 0.25$, $r_b = 2.0, d = 9$) and $1.64\times$ ($\phalo = 0.15$, $r_b = 3.0, d = 11$) before collapsing steeply to $0.24\times$--$0.25\times$ as $\phalo \to 0.75$.
+Suite~2B ($80{,}000$ paired shots/curve, Fig.~\ref{fig:fig2}(a)) sweeps uniform priors $\phalo \in [0.005, 0.75]$. Modest priors $\phalo \in [0.005, 0.015]$ already achieve $1.43\times$--$1.50\times$ gain at $(r_b = 2.5, d = 9, |\delta\mathbf{r}| = 1.0\,\aq)$, peaking at $2.10\times$ ($\phalo = 0.25, r_b = 2.0, d = 9$) and $1.64\times$ ($\phalo = 0.15, r_b = 3.0, d = 11$) before dropping to $0.24\times$--$0.25\times$ as $\phalo \to 0.75$.
 
-\subsection{2D Random Die Impacts and Cluster-Bootstrap Latent-Center Limit (Suite~2C)}
+\subsection{Random 2D Die Impacts and One-Shot Factorization Crossover (Suite~2C)}
 \label{sec:results_random_die}
 
-Suite~2C averages over all shift orientations and boundary proximities by sampling $100$ uniform 2D impact centers across the die with isotropic jitter $\delta\mathbf{r} \sim \mathcal{N}(\mathbf{0}, \sigloc^2 \mathbf{I}_2)$ ($60{,}000$ paired shots/row, $100$-site cluster bootstrap CIs; Fig.~\ref{fig:fig2}(b) and Table~\ref{tab:suite2c}). At $\sigloc = 0.5\,\aq$, tuning-free Bayesian convolution dominates every non-oracle decoder: $1.75\times$ $[1.27, 2.65]$ ($d = 7$), $2.01\times$ $[1.39, 2.88]$ ($d = 9$), and $3.83\times$ $[2.52, 6.50]$ ($d = 11$, $18$ vs.\ $69$ blind errors). At $\sigloc = 1.0\,\aq$ ($r_b = 3.0\,\aq$), Hard-Halo degrades to $0.35\times$ ($d = 9$) and $0.51\times$ ($d = 11$), while Bayesian convolution ($1.27\times$ $[1.00, 1.59]$ and $1.19\times$ $[0.89, 1.64]$) and Soft-Halo ($1.11\times, 1.12\times$) stay above break-even. At $\sigloc = 1.5\,\aq$, Hard-Halo collapses to $0.14\times$ $[0.11, 0.20]$ ($d = 9$) and $0.07\times$ $[0.04, 0.15]$ ($d = 11$, $1{,}033$ vs.\ $75$ errors), and marginal Bayesian convolution softens to $0.53\times$--$0.58\times$ due to the factorization gap of Eq.~\eqref{eq:factorization_gap}, establishing $\sigloc \lesssim 1.0\,\aq$ ($\sigloc/r_b \lesssim 0.35$) as the precise validity boundary of one-shot factorized reweighting on maximal disks.
+Suite~2C averages over arbitrary patch locations and shift angles by drawing $100$ uniform 2D impact centers with isotropic Gaussian jitter $\delta\mathbf{r} \sim \mathcal{N}(\mathbf{0}, \sigloc^2 \mathbf{I}_2)$ ($60{,}000$ paired shots/row, $100$-site cluster bootstrap CIs; Fig.~\ref{fig:fig2}(b) and Table~\ref{tab:suite2c}). At $\sigloc = 0.5\,\aq$, noncentral-$\chi^2_2$ marginalization outperforms Hard-Halo and Soft-Halo across all distances: $1.75\times$ $[1.27, 2.65]$ ($d = 7$), $2.01\times$ $[1.39, 2.88]$ ($d = 9$), and $3.83\times$ $[2.52, 6.50]$ ($d = 11$). At $\sigloc = 1.0\,\aq$, Hard-Halo degrades significantly ($0.35\times$--$0.57\times$), whereas Soft-Halo ($0.91\times$--$1.12\times$) and Bayesian marginalization ($1.12\times$ $[0.91, 1.43]$ at $d = 7$, $1.27\times$ $[1.00, 1.59]$ at $d = 9$, and $1.19\times$ $[0.89, 1.64]$ at $d = 11$) show no statistically significant degradation relative to Burst-Blind decoding. At $\sigloc = 1.5\,\aq$, Hard-Halo drops to $0.07\times$ $[0.04, 0.15]$ at $d = 11$ ($1{,}033$ vs.\ $75$ blind errors) and one-shot Bayesian marginalization falls below break-even ($0.53\times$--$0.92\times$) owing to the symmetric mixture gap of Eq.~\eqref{eq:factorization_gap}, indicating an approximate crossover near $\sigloc \sim 1\,\aq$ ($\sigloc/r_b \sim 1/3$) beyond which two-pass or iterative center estimation~\cite{Nayak2026IterDec} is required on maximal-amplitude disks.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{../figures/fig2_soft_halo_llr_ucurve.pdf}
-  \caption{(a) Suite~2B ($80\mathrm{k}$ paired shots/curve, unquantized continuous priors): paired gain $G$ versus uniform halo prior $\phalo$ on single-round maximal disk bursts (dotted lines: tuning-free noncentral-$\chi^2_2$ Bayesian-Convolved gain). (b) Suite~2C ($100$ random 2D impact sites $\times 600$ shots $= 60\mathrm{k}$ shots/pt, $r_b = 3.0\,\aq, d = 9$, error bars: $95\%$ $100$-site cluster bootstrap CIs): paired gain versus isotropic localization uncertainty $\sigloc$, confirming Bayesian superiority for $\sigloc \le 1.0\,\aq$ and latent-center breakdown at $\sigloc = 1.5\,\aq$.}
+  \caption{(a) Suite~2B ($80\mathrm{k}$ paired shots/curve): paired gain $G$ versus uniform halo prior $\phalo$ on single-round maximal disk bursts (dotted lines: noncentral-$\chi^2_2$ marginalized gain). (b) Suite~2C ($100$ random 2D sites $\times 600$ shots $= 60\mathrm{k}$/pt, $r_b = 3.0\,\aq, d = 9$, $95\%$ $100$-site cluster bootstrap CIs): paired gain versus localization uncertainty $\sigloc$.}
   \label{fig:fig2}
 \end{figure*}
 
@@ -226,17 +221,17 @@ Suite~2C averages over all shift orientations and boundary proximities by sampli
 \toprule
 $d$ & $\sigloc$ & Blind $k$ & Hard $G$ & Soft $G$ & Bayes $G$ [Cluster CI] & Oracle $G$ \\
 \midrule
-7  & 0.5 & 5,220 & 0.86 & 1.10 & \textbf{1.75} [1.27, 2.65] & 4.60 \\
-7  & 1.0 & 6,811 & 0.57 & 0.91 & \textbf{1.12} [0.91, 1.43] & 5.68 \\
+7  & 0.5 & 5,220 & 0.86 & 1.10 & 1.75 [1.27, 2.65] & 4.60 \\
+7  & 1.0 & 6,811 & 0.57 & 0.91 & 1.12 [0.91, 1.43] & 5.68 \\
 7  & 1.5 & 6,904 & 0.55 & 0.87 & 0.92 [0.82, 1.03] & 5.39 \\
 \midrule
-9  & 0.5 & 765   & 1.00 & 1.54 & \textbf{2.01} [1.39, 2.88] & 7.50 \\
-9  & 1.0 & 797   & 0.35 & 1.11 & \textbf{1.27} [1.00, 1.59] & 7.97 \\
-9  & 1.5 & 750   & \textbf{0.14} & 0.70 & 0.53 [0.35, 0.85] & 7.50 \\
+9  & 0.5 & 765   & 1.00 & 1.54 & 2.01 [1.39, 2.88] & 7.50 \\
+9  & 1.0 & 797   & 0.35 & 1.11 & 1.27 [1.00, 1.59] & 7.97 \\
+9  & 1.5 & 750   & 0.14 & 0.70 & 0.53 [0.35, 0.85] & 7.50 \\
 \midrule
-11 & 0.5 & 69    & 1.53 & 2.65 & \textbf{3.83} [2.52, 6.50] & 9.86 \\
-11 & 1.0 & 82    & 0.51 & 1.12 & \textbf{1.19} [0.89, 1.64] & 11.71 \\
-11 & 1.5 & 75    & \textbf{0.07} & 0.77 & 0.58 [0.41, 0.83] & 9.38 \\
+11 & 0.5 & 69    & 1.53 & 2.65 & 3.83 [2.52, 6.50] & 9.86 \\
+11 & 1.0 & 82    & 0.51 & 1.12 & 1.19 [0.89, 1.64] & 11.71 \\
+11 & 1.5 & 75    & 0.07 & 0.77 & 0.58 [0.41, 0.83] & 9.38 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -244,123 +239,128 @@ $d$ & $\sigloc$ & Blind $k$ & Hard $G$ & Soft $G$ & Bayes $G$ [Cluster CI] & Ora
 \subsection{Multi-Round Ta/Al Depolarizing Tails (Suite~3A)}
 \label{sec:results_depol_tails}
 
-Figure~\ref{fig:fig3} presents Suite~3A ($30\mathrm{k}$--$40\mathrm{k}$ paired shots/point) for exponentially decaying depolarizing bursts ($r_b = 1.5\,\aq, \ppeak = 0.50, |\delta\mathbf{r}| = 1.0\,\aq$) truncated strictly once $p_{\mathrm{dep}}(t) < 2\times 10^{-3}$ ($L_{\mathrm{act}} = 1, 29, 101, 167$ cycles for $\tauqp = 1.1, 5.5, 19.8, 33.0\,\mu\mathrm{s}$). At $\tauqp = 1.1\,\mu\mathrm{s}, d = 7$, Hard-Halo still degrades fidelity ($0.78\times$), whereas Soft-Halo ($1.76\times$) and Bayesian convolution ($2.60\times$ $[2.27, 3.03]$) suppress errors cleanly. At measured Ta/Al recovery times~\cite{Li2025NatComm} and $d = 11$, tuning-free Bayesian convolution outperforms all non-oracle schemes: at $\tauqp = 19.8\,\mu\mathrm{s}$ ($L_{\mathrm{act}} = 101$), failures drop from $510$ (Blind) to $105$ (Hard, $4.86\times$), $93$ (Soft, $5.48\times$), and $59$ (Bayes, \textbf{$8.64\times$} $[6.89, 11.34]$, Oracle $9$); at $\tauqp = 33.0\,\mu\mathrm{s}$ ($L_{\mathrm{act}} = 167$), failures drop from $1{,}085$ (Blind) to $183$ (Hard, $5.93\times$), $239$ (Soft, $4.54\times$), and $125$ (Bayes, \textbf{$8.68\times$} $[7.32, 10.52]$, Oracle $20$).
+Figure~\ref{fig:fig3} shows Suite~3A ($30\mathrm{k}$--$40\mathrm{k}$ paired shots/point) for exponentially decaying depolarizing disks ($r_b = 1.5\,\aq, \ppeak = 0.50, |\delta\mathbf{r}| = 1.0\,\aq$) truncated at $p_{\mathrm{dep}}(t) < 2\times 10^{-3}$ ($L_{\mathrm{act}} = 1, 29, 101, 167$ cycles). At $\tauqp = 1.1\,\mu\mathrm{s}, d = 7$, Hard-Halo reduces fidelity ($0.78\times$) whereas Soft-Halo ($1.76\times$) and Bayesian marginalization ($2.60\times$ $[2.27, 3.03]$) improve it. At longer Ta/Al recovery times~\cite{Li2025NatComm}, sustained syndrome generation across rounds helps localize space-time chains, and noncentral-$\chi^2_2$ marginalization achieves the lowest non-oracle failure counts: at $\tauqp = 19.8\,\mu\mathrm{s}, d = 11$ ($L_{\mathrm{act}} = 101$), errors fall from $510$ (Blind) to $105$ (Hard, $4.86\times$), $93$ (Soft, $5.48\times$), and $59$ (Bayes, $8.64\times$ $[6.89, 11.34]$, Oracle $9$); at $\tauqp = 33.0\,\mu\mathrm{s}, d = 11$ ($L_{\mathrm{act}} = 167$), errors fall from $1{,}085$ to $183$ (Hard, $5.93\times$), $239$ (Soft, $4.54\times$), and $125$ (Bayes, $8.68\times$ $[7.32, 10.52]$, Oracle $20$).
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{../figures/fig3_depolarizing_qp_tails.pdf}
-  \caption{Multi-round Ta/Al depolarizing bursts ($r_b = 1.5\,\aq, \ppeak = 0.50, |\delta\mathbf{r}| = 1\,\aq$; Suite~3A, exact tail truncation $p_{\mathrm{dep}} < 2\times 10^{-3}$). (a) Conditional burst failure at $d = 9$ across $\tauqp \in [1.1, 33]\,\mu\mathrm{s}$. (b) Distance scaling at $\tauqp = 33\,\mu\mathrm{s}$ ($L_{\mathrm{act}} = 167$ cycles, $R = 175$ rounds), where tuning-free Bayesian convolution reaches $8.68\times$ gain $[7.32, 10.52]$ at $d = 11$.}
+  \caption{Multi-round Ta/Al depolarizing bursts ($r_b = 1.5\,\aq, \ppeak = 0.50, |\delta\mathbf{r}| = 1\,\aq$; Suite~3A). (a) Conditional burst failure at $d = 9$ across $\tauqp \in [1.1, 33]\,\mu\mathrm{s}$. (b) Distance scaling at $\tauqp = 33\,\mu\mathrm{s}$ ($L_{\mathrm{act}} = 167$ cycles, $R = 175$ rounds).}
   \label{fig:fig3}
 \end{figure*}
 
 \subsection{Post-Gap-Engineering \texorpdfstring{$Z$}{Z}-Biased Phase-Burst Tails (Suite~3B)}
 \label{sec:results_phase_tails}
 
-Suite~3B (Fig.~\ref{fig:fig4} and Table~\ref{tab:suite3b}) evaluates Willow/Kurilovich-class~\cite{Willow2025,Kurilovich2025PRX} smooth 2D Gaussian $Z$-biased phase bursts ($\sigb = 1.53\,\aq$, $\ppeak \in \{0.04, 0.06, 0.09\}$, $\tauphi = 33$--$396\,\mu\mathrm{s}$, $|\delta\mathbf{r}| = 1.0\,\aq$) in rotated $X$-memory codes. Hard-Erasure Halo ($\pdec = 0.48$) suffers catastrophic degradation across \emph{every} configuration, plunging to $0.06\times$ ($541$ vs.\ $35$ blind errors, $15.5\times$ worse than blind) at $(\ppeak = 0.04, \tauphi = 198\,\mu\mathrm{s}, d = 11)$ and $0.14\times$ ($936$ vs.\ $128$ errors) at the Willow-scale $(\ppeak = 0.06, \tauphi = 396\,\mu\mathrm{s}, d = 11)$ point. Flat \emph{Matched-Peak Disk} ($\pdec = \ppeak$) avoids collapse ($1.31\times$--$1.90\times$) but consistently trails smooth priors because it over-weights the healthy outer crescent. Tuning-free 2D Gaussian Bayesian convolution (Eq.~\eqref{eq:bayes_gauss}) achieves $1.81\times$ $[1.68, 1.94]$ ($d = 9$, $87\%$ of Oracle $2.08\times$) and $2.42\times$ $[1.92, 3.11]$ ($d = 11$, $96\%$ of Oracle $2.51\times$, and $17.7\times$ fewer errors than Hard-Erasure) at $\tauphi = 396\,\mu\mathrm{s}$, and $2.50\times$ $[1.65, 4.57]$ ($38.6\times$ fewer errors than Hard-Erasure) at $(\ppeak = 0.04, \tauphi = 198\,\mu\mathrm{s}, d = 11)$.
+Figure~\ref{fig:fig4} and Table~\ref{tab:suite3b} present all $d \in \{9, 11\}$ configurations of Suite~3B for smooth 2D Gaussian $Z$-biased phase bursts ($\sigb = 1.53\,\aq$, $\ppeak \in \{0.04, 0.06, 0.09\}$, $\tauphi = 33$--$396\,\mu\mathrm{s}$, $|\delta\mathbf{r}| = 1.0\,\aq$) on $X$-memory codes. Hard-Erasure Halo ($\pdec = 0.48$) degrades logical fidelity across every tested point ($G = 0.06\times$--$0.38\times$), increasing errors from $35$ to $541$ ($0.06\times$) at $(\ppeak = 0.04, \tauphi = 198\,\mu\mathrm{s}, d = 11)$ and from $128$ to $936$ ($0.14\times$) at $(\ppeak = 0.06, \tauphi = 396\,\mu\mathrm{s}, d = 11)$. A flat Matched-Peak Disk ($\pdec = \ppeak$) avoids degradation ($1.22\times$--$1.90\times$) but underperforms smooth spatial tapers because it over-weights qubits near the halo boundary. Analytic 2D Gaussian marginalization (Eq.~\eqref{eq:bayes_gauss}) yields $1.74\times$--$2.50\times$ suppression across all rows, recovering $87\%$ ($1.81\times$ vs.\ $2.08\times$ at $d = 9$) and $96\%$ ($2.42\times$ vs.\ $2.51\times$ at $d = 11$) of the Oracle-Exact gain at $\tauphi = 396\,\mu\mathrm{s}$.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{../figures/fig4_kurilovich_willow_phase_bursts.pdf}
-  \caption{Post-gap-engineering $Z$-biased phase-burst tails in rotated $X$-memory surface codes (Suite~3B; $\sigb = 1.53\,\aq$, $|\delta\mathbf{r}| = 1.0\,\aq$). (a) Conditional failure at $d = 9, \ppeak = 0.06$ across $\tauphi = 33$--$396\,\mu\mathrm{s}$ (Willow regime $\approx 400\,\mu\mathrm{s}$~\cite{Willow2025,Kurilovich2025PRX}). (b) Distance scaling at $\tauphi = 198\,\mu\mathrm{s}$ ($R = 228$ rounds; open blue triangle at $d=13$ marks $95\%$ Clopper-Pearson upper bound for $k=0$).}
+  \caption{Post-gap-engineering $Z$-biased phase-burst tails in rotated $X$-memory surface codes (Suite~3B; $\sigb = 1.53\,\aq$, $|\delta\mathbf{r}| = 1.0\,\aq$). (a) Conditional failure at $d = 9, \ppeak = 0.06$ across $\tauphi = 33$--$396\,\mu\mathrm{s}$. (b) Distance scaling at $\tauphi = 198\,\mu\mathrm{s}$ ($R = 228$ rounds; open triangle at $d=13$ denotes $95\%$ Clopper-Pearson upper bound for $k=0$).}
   \label{fig:fig4}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
-\caption{Suite~3B paired-shot results on post-gap-engineering $Z$-biased phase-burst tails ($\sigb = 1.53\,\aq$, $|\delta\mathbf{r}| = 1.0\,\aq$, $X$-memory). Hard-Erasure ($\pdec = 0.48$) degrades logical fidelity across all points ($0.06\times$--$0.38\times$), whereas tuning-free 2D Gaussian Bayesian convolution (Eq.~\eqref{eq:bayes_gauss}) captures $75\%$--$96\%$ of the Oracle-Exact gain ($G_{\mathrm{Bayes}}/G_{\mathrm{Oracle}}$).}
+\caption{Complete $d \in \{9, 11\}$ Suite~3B paired-shot results on $Z$-biased phase-burst tails ($\sigb = 1.53\,\aq$, $|\delta\mathbf{r}| = 1.0\,\aq$, $X$-memory). Hard-Erasure ($\pdec = 0.48$) yields $G = 0.06\times$--$0.38\times$ across all rows, whereas 2D Gaussian marginalization (Eq.~\eqref{eq:bayes_gauss}) captures $75\%$--$100\%$ of the Oracle-Exact gain ($G_{\mathrm{Bayes}}/G_{\mathrm{Oracle}}$).}
 \label{tab:suite3b}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}cccccccccccc@{}}
 \toprule
-$\ppeak$ & $\tauphi\,[\mu\mathrm{s}]$ & $d$ & $N_{\mathrm{shots}}$ & Blind $k$ & Hard-Erasure & Matched-Peak & Soft-Halo & \multicolumn{2}{c}{Bayesian-Convolved} & Oracle & Bayes / Oracle \\
+$\ppeak$ & $\tauphi\,[\mu\mathrm{s}]$ & $d$ & $N_{\mathrm{shots}}$ & Blind $k$ & Hard-Erasure & Matched-Peak & Soft-Halo & \multicolumn{2}{c}{Bayesian-Marginalized} & Oracle & Bayes / Oracle \\
 \cmidrule(lr){9-10}
- & & & & & $k$ ($G$) & $k$ ($G$) & $k$ ($G$) & $k$ & $G$ [95\% CI] & $k$ ($G$) & Gain Share \\
+ & & & & & $k$ ($G$) & $k$ ($G$) & $k$ ($G$) & $k$ & $G$ [95\% CI] & $k$ ($G$) & Gain Ratio \\
 \midrule
-0.06 & 33  & 9  & 25,000 & 268   & 2,090 (\textbf{0.13}) & 184 (1.46) & 164 (1.63) & 133 & 2.02 [1.72, 2.38] & 118 (2.27) & 89\% \\
-0.06 & 88  & 9  & 20,000 & 554   & 3,960 (\textbf{0.14}) & 454 (1.22) & 376 (1.47) & 319 & 1.74 [1.57, 1.92] & 282 (1.96) & 89\% \\
-0.06 & 88  & 11 & 20,000 & 59    & 421   (\textbf{0.14}) & 31  (1.90) & 29  (2.03) & 24  & 2.46 [1.75, 3.73] & 18  (3.28) & 75\% \\
-0.06 & 198 & 9  & 15,000 & 950   & 5,011 (\textbf{0.19}) & 724 (1.31) & 572 (1.66) & 507 & 1.87 [1.73, 2.04] & 437 (2.17) & 86\% \\
-0.06 & 198 & 11 & 15,000 & 101   & 719   (\textbf{0.14}) & 60  (1.68) & 51  (1.98) & 46  & 2.20 [1.72, 2.91] & 39  (2.59) & 85\% \\
-0.06 & 396 & 9  & 10,000 & 1,234 & 4,438 (\textbf{0.28}) & 893 (1.38) & 749 (1.65) & 683 & 1.81 [1.68, 1.94] & 592 (2.08) & 87\% \\
-0.06 & 396 & 11 & 10,000 & 128   & 936   (\textbf{0.14}) & 72  (1.78) & 62  (2.06) & 53  & 2.42 [1.92, 3.11] & 51  (2.51) & 96\% \\
-0.09 & 88  & 11 & 15,000 & 204   & 652   (\textbf{0.31}) & 129 (1.58) & 117 (1.74) & 87  & 2.34 [1.96, 2.94] & 73  (2.79) & 84\% \\
-0.04 & 198 & 9  & 20,000 & 364   & 4,942 (\textbf{0.07}) & 267 (1.36) & 220 (1.65) & 202 & 1.80 [1.58, 2.05] & 183 (1.99) & 90\% \\
-0.04 & 198 & 11 & 20,000 & 35    & 541   (\textbf{0.06}) & 22  (1.59) & 15  (2.33) & 14  & 2.50 [1.65, 4.57] & 11  (3.18) & 79\% \\
+0.06 & 33  & 9  & 25,000 & 268   & 2,090 (0.13) & 184 (1.46) & 164 (1.63) & 133 & 2.02 [1.72, 2.38] & 118 (2.27) & 89\% \\
+0.06 & 33  & 11 & 25,000 & 16    & 218   (0.07) & 12  (1.33) & 7   (2.29) & 9   & 1.78 [0.92, 4.25] & 9   (1.78) & 100\% \\
+0.06 & 88  & 9  & 20,000 & 554   & 3,960 (0.14) & 454 (1.22) & 376 (1.47) & 319 & 1.74 [1.57, 1.92] & 282 (1.96) & 88\% \\
+0.06 & 88  & 11 & 20,000 & 59    & 421   (0.14) & 31  (1.90) & 29  (2.03) & 24  & 2.46 [1.75, 3.73] & 18  (3.28) & 75\% \\
+0.06 & 198 & 9  & 15,000 & 950   & 5,011 (0.19) & 724 (1.31) & 572 (1.66) & 507 & 1.87 [1.73, 2.04] & 437 (2.17) & 86\% \\
+0.06 & 198 & 11 & 15,000 & 101   & 719   (0.14) & 60  (1.68) & 51  (1.98) & 46  & 2.20 [1.72, 2.91] & 39  (2.59) & 85\% \\
+0.06 & 396 & 9  & 10,000 & 1,234 & 4,438 (0.28) & 893 (1.38) & 749 (1.65) & 683 & 1.81 [1.68, 1.94] & 592 (2.08) & 87\% \\
+0.06 & 396 & 11 & 10,000 & 128   & 936   (0.14) & 72  (1.78) & 62  (2.06) & 53  & 2.42 [1.92, 3.11] & 51  (2.51) & 96\% \\
+0.09 & 88  & 9  & 15,000 & 1,649 & 4,360 (0.38) & 1,248 (1.32) & 1,023 (1.61) & 935 & 1.76 [1.66, 1.87] & 760 (2.17) & 81\% \\
+0.09 & 88  & 11 & 15,000 & 204   & 652   (0.31) & 129 (1.58) & 117 (1.74) & 87  & 2.34 [1.96, 2.94] & 73  (2.79) & 84\% \\
+0.04 & 198 & 9  & 20,000 & 364   & 4,942 (0.07) & 267 (1.36) & 220 (1.65) & 202 & 1.80 [1.58, 2.05] & 183 (1.99) & 91\% \\
+0.04 & 198 & 11 & 20,000 & 35    & 541   (0.06) & 22  (1.59) & 15  (2.33) & 14  & 2.50 [1.65, 4.57] & 11  (3.18) & 79\% \\
 \bottomrule
 \end{tabular}%
 }
 \end{table*}
 
-\subsection{False-Alarm Immunity and Prior-Mismatch Robustness (Suites~4A--4B)}
+\subsection{Quiet-Round False-Alarm Rates and Prior-Mismatch Robustness (Suites~4A and 4B)}
 \label{sec:results_false_alarm}
 
-Figure~\ref{fig:fig5} and Table~\ref{tab:suite4} resolve the operational false-alarm objection raised by Kim~\cite{Kim2026LatticeSurgery} alongside robustness to imperfect prior calibration and trigger latency:
-\begin{enumerate}
-  \item \textbf{Quiet-Round False-Alarm Immunity (Suite~4A):} When no physical burst occurs ($\pphys = 10^{-3}$ quiet baseline), a false-alarm Hard-Erasure trigger ($\pdec = 0.48$, $L_{\mathrm{act}} = 120, R = 128$ rounds) on $d = 9$ $X$-memory inflates logical failures from $1$ (Blind) to $1{,}831$ in $50{,}000$ shots ($\pfa = 3.66\times 10^{-2}$), and from $0$ to $101$ in $40{,}000$ shots at $d = 11$ ($\pfa = 2.53\times 10^{-3}$). On quiet $Z$-memory ($200{,}000$ shots at $d = 9$), a single-round false-alarm Hard-Halo ($p = 0.75$) causes $7{,}014$ failures vs.\ $0$ for Blind ($147$ for unscaled $p=0.75$ $\chi'^2_2$ Bayes-Disk, and just $1$ for Soft-Halo $p = 0.09$). In stark contrast, on $128$-round quiet $X$-memory, Soft-Halo causes $1$ failure ($d = 9$) and $0$ ($d = 11$), while 2D Gaussian Bayesian convolution causes only $3$ failures in $50{,}000$ shots at $d = 9$ ($\Delta P_{\mathrm{FA}} = 4.0\times 10^{-5}$, \textbf{$915\times$ smaller excess risk} than Hard-Erasure) and $0$ failures in $40{,}000$ shots at $d = 11$ ($P_{\mathrm{UB},95} = 7.49\times 10^{-5}$). Substituting into Eq.~\eqref{eq:pfa_star} at $d = 9$ ($\tauphi = 88\,\mu\mathrm{s}$, where $\pfail^{(\mathrm{blind})} - \pfail^{(\mathrm{Bayes})} = 1.18\times 10^{-2}$), 2D Gaussian Bayesian convolution yields a net unconditional error reduction whenever $p_{\mathrm{FA}} < 294\,p_B$ (i.e., tolerating nearly $300$ false alarms per true cosmic-ray burst), whereas Hard-Erasure has $p_{\mathrm{FA}}^* = 0$.
-  \item \textbf{Insensitivity to $3\times$ Prior Miscalibration and Trigger Delay (Suite~4B):} On $30{,}000$ paired trajectories at $(\ppeak = 0.06, \tau_{\mathrm{cyc}} = 80, d = 9)$ ($935$ blind errors; $425$ oracle errors, $2.20\times$), matched 2D Gaussian Bayesian convolution achieves $1.89\times$ $[1.74, 2.06]$ ($495$ errors). Miscalibrating $\hat{p}_{\mathrm{peak}}$ across a $9\times$ span from $0.33\times$ ($0.02$) to $3.0\times$ ($0.18$) maintains $1.67\times$--$1.88\times$ gain; miscalibrating $\hat{\tau}_{\mathrm{cyc}}$ by $0.5\times$ or $2.0\times$ maintains $1.87\times$ and $1.83\times$; and delaying reweighting onset by $\Delta t_0 = +1$ or $+3$ QEC cycles (modeling finite syndrome-anomaly accumulation latency~\cite{Tan2026PRA}) still preserves $1.86\times$ $[1.71, 2.02]$ and $1.79\times$ $[1.66, 1.94]$ suppression.
-\end{enumerate}
+Figure~\ref{fig:fig5} and Table~\ref{tab:suite4} examine quiet-round false-alarm vulnerability~\cite{Kim2026LatticeSurgery} and sensitivity to miscalibrated burst parameters. In Suite~4A ($\pphys = 10^{-3}$, no physical burst), applying an un-gated Hard-Erasure trigger ($\pdec = 0.48, L_{\mathrm{act}} = 120, R = 128$ rounds) to quiet $X$-memory yields $\pfa = 3.66\times 10^{-2}$ ($95\%$ Wilson CI $[3.50, 3.83]\times 10^{-2}$; $1{,}831 / 50{,}000$) at $d = 9$ and $2.53\times 10^{-3}$ ($[2.08, 3.07]\times 10^{-3}$; $101 / 40{,}000$) at $d = 11$. Under the same quiet-round false trigger, Burst-Blind and Soft-Halo each record $1 / 50{,}000$ failure at $d = 9$ ($2.0\times 10^{-5}$, CI $[0.35, 11.3]\times 10^{-5}$) and $0 / 40{,}000$ at $d = 11$ ($P_{\mathrm{UB},95} = 7.49\times 10^{-5}$), while 2D Gaussian marginalization records $3 / 50{,}000$ at $d = 9$ ($\pfa = 6.0\times 10^{-5}$, CI $[2.04, 17.6]\times 10^{-5}$) and $0 / 40{,}000$ at $d = 11$. Even using the conservative $95\%$ Wilson upper bound $\pfa \le 1.76\times 10^{-4}$ in Eq.~\eqref{eq:pfa_star} (against $\pfail^{(\mathrm{blind})} - \pfail^{(\mathrm{Bayes})} = 1.18\times 10^{-2}$ at $\tauphi = 88\,\mu\mathrm{s}, d = 9$), 2D Gaussian marginalization lowers unconditional logical risk whenever $p_{\mathrm{FA}} \lesssim 67\,p_B$, whereas Hard-Erasure has $p_{\mathrm{FA}}^* = 0$. On quiet $Z$-memory ($200{,}000$ shots at $d = 9$), a single-round false-alarm disk trigger yields $\pfa = 3.51\times 10^{-2}$ ($7{,}014$ errors) for Hard-Halo, $7.35\times 10^{-4}$ ($147$ errors) for un-gated $p_{\mathrm{core}} = 0.75$ $\chi'^2_2$ marginalization, and $5.0\times 10^{-6}$ ($1$ error) for Soft-Halo ($\phalo = 0.09$).
+
+Suite~4B ($30{,}000$ paired trajectories at $\ppeak = 0.06, \tau_{\mathrm{cyc}} = 80, d = 9$; $935$ blind errors, $425$ oracle errors, Fig.~\ref{fig:fig5}(b)) tests parameter miscalibration: matched 2D Gaussian marginalization gives $1.89\times$ $[1.74, 2.06]$ ($495$ errors); varying $\hat{p}_{\mathrm{peak}}$ across $0.33\times$--$3.0\times$ ($0.02$--$0.18$) retains $1.67\times$--$1.88\times$ gain; miscalibrating $\hat{\tau}_{\mathrm{cyc}}$ by $0.5\times$ or $2.0\times$ gives $1.87\times$ and $1.83\times$; and delaying reweighting onset by $\Delta t_0 = +1$ or $+3$ cycles retains $1.86\times$ $[1.71, 2.02]$ and $1.79\times$ $[1.66, 1.94]$ gain.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{../figures/fig5_false_alarm_and_mismatch.pdf}
-  \caption{Operational false-alarm immunity and prior-miscalibration robustness (Suites~4A and 4B). (a) Quiet-round false-alarm failure probability $\pfa$ across $R = 128$ burst-free $X$-memory rounds ($40\mathrm{k}$--$50\mathrm{k}$ paired shots/distance; open downward triangle at $d=11$ marks $95\%$ Clopper-Pearson upper bound $7.5\times 10^{-5}$ for $k=0$ in Blind, Soft-Halo, and Bayes-Conv). Hard-Erasure ($\pdec = 0.48$) induces $>600\times$ higher false-alarm error at $d=9$ than 2D Gaussian Bayesian convolution. (b) Paired burst-decoding gain $G$ on $30\mathrm{k}$ trajectories ($d = 9, \ppeak = 0.06, \tauphi = 88\,\mu\mathrm{s}$) across $0.33\times$--$3.0\times$ amplitude mismatch, $0.5\times$--$2.0\times$ decay mismatch, and $+1/+3$-cycle trigger latency.}
+  \caption{Quiet-round false-alarm rates and parameter-mismatch sensitivity (Suites~4A and 4B). (a) Quiet false-alarm failure probability $\pfa$ across $R = 128$ burst-free $X$-memory rounds ($40\mathrm{k}$--$50\mathrm{k}$ shots/distance; open triangle at $d=11$ marks $95\%$ Clopper-Pearson upper bound $7.5\times 10^{-5}$ for $k=0$). (b) Paired burst gain $G$ ($30\mathrm{k}$ shots, $d = 9, \ppeak = 0.06, \tauphi = 88\,\mu\mathrm{s}$) under $0.33\times$--$3.0\times$ amplitude mismatch, $0.5\times$--$2.0\times$ decay mismatch, and $+1/+3$-cycle trigger delay.}
   \label{fig:fig5}
 \end{figure*}
 
 \begin{table}[t]
 \centering
-\caption{Suite~4A quiet-round false-alarm failure counts $k_{\mathrm{FA}}$ (zero physical burst, $\pphys = 10^{-3}$) comparing Hard-Halo / Hard-Erasure against Soft-Halo and Bayesian convolution.}
+\caption{Suite~4A quiet-round false-alarm failure counts $k_{\mathrm{FA}}$ and $95\%$ Wilson upper bounds (no physical burst, $\pphys = 10^{-3}$).}
 \label{tab:suite4}
 \small
 \begin{tabular}{@{}llccccc@{}}
 \toprule
-Quiet Circuit & $d$ & $N_{\mathrm{shots}}$ & Blind $k_0$ & Hard $k_{\mathrm{FA}}$ & Soft $k_{\mathrm{FA}}$ & Bayes $k_{\mathrm{FA}}$ \\
+Quiet Circuit & $d$ & $N_{\mathrm{shots}}$ & Blind $k_0$ & Hard $k_{\mathrm{FA}}$ & Soft $k_{\mathrm{FA}}$ & Bayes $k_{\mathrm{FA}}$ [95\% UB] \\
 \midrule
-$Z$-mem.\ ($R=d$, 1-rd disk) & 7  & 150,000 & 3  & 8,714 & 9  & 573 \\
-$Z$-mem.\ ($R=d$, 1-rd disk) & 9  & 200,000 & 0  & 7,014 & 1  & 147 \\
-$Z$-mem.\ ($R=d$, 1-rd disk) & 11 & 150,000 & 0  & 114   & 0  & 6   \\
+$Z$-mem.\ ($R=d$, 1-rd disk) & 7  & 150,000 & 3  & 8,714 & 9  & 573 [$4.15\times 10^{-3}$] \\
+$Z$-mem.\ ($R=d$, 1-rd disk) & 9  & 200,000 & 0  & 7,014 & 1  & 147 [$8.64\times 10^{-4}$] \\
+$Z$-mem.\ ($R=d$, 1-rd disk) & 11 & 150,000 & 0  & 114   & 0  & 6 [$8.73\times 10^{-5}$] \\
 \midrule
-$X$-mem.\ ($R=128$, $88\,\mu\mathrm{s}$ tail) & 7  & 40,000  & 30 & 9,887 & 38 & 51  \\
-$X$-mem.\ ($R=128$, $88\,\mu\mathrm{s}$ tail) & 9  & 50,000  & 1  & 1,831 & 1  & 3   \\
-$X$-mem.\ ($R=128$, $88\,\mu\mathrm{s}$ tail) & 11 & 40,000  & 0  & 101   & 0  & 0   \\
+$X$-mem.\ ($R=128$, $88\,\mu\mathrm{s}$ tail) & 7  & 40,000  & 30 & 9,887 & 38 & 51 [$1.68\times 10^{-3}$] \\
+$X$-mem.\ ($R=128$, $88\,\mu\mathrm{s}$ tail) & 9  & 50,000  & 1  & 1,831 & 1  & 3 [$1.76\times 10^{-4}$] \\
+$X$-mem.\ ($R=128$, $88\,\mu\mathrm{s}$ tail) & 11 & 40,000  & 0  & 101   & 0  & 0 [$7.49\times 10^{-5}$] \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Operational Deployment Guidelines and Scope Limitations}
+\subsection{End-to-End Blind Syndrome Detection and Two-Pass MAP Localization (Suite~4C)}
+\label{sec:results_e2e}
+
+Suites~2--4B inject controlled localization offsets to isolate spatial sensitivity. To test whether these gains persist when both onset timing and burst position are inferred solely from syndrome bits, Suite~4C evaluates a complete sensor-free pipeline across random 2D impact centers at $d = 9$ (Table~\ref{tab:suite4c}), snapping estimated coordinates to a discrete lookup table of pre-built PyMatching decoders.
+
+On $Z$-memory single-round disks ($r_b = 2.5\,\aq, p_{\mathrm{core}} = 0.75$; $50$ random sites $\times 600$ shots $= 30{,}000$ burst shots plus $50{,}000$ quiet calibration shots), a two-round syndrome Hamming-weight threshold ($\ge 18$ firing detectors) achieves a quiet false-alarm rate of $p_{\mathrm{FA}} = 4.4\times 10^{-4}$ ($22 / 50{,}000$) and a true-positive detection rate of $95.0\%$. Directly from firing detectors, the unweighted centroid yields an empirical per-axis root-mean-square error (RMSE) of $\hat{\sigma}_{\mathrm{cent}} = 0.60\,\aq$, whereas maximizing the Bernoulli disk log-likelihood (Sec.~\ref{sec:latent_limit}) reduces empirical error to $\hat{\sigma}_{\mathrm{MAP}} = 0.40\,\aq$. Across the $30{,}000$ random-site trajectories ($157$ blind errors; $16$ oracle errors), end-to-end Hard-Halo degrades performance to $0.32\times$ $[0.26, 0.38]$ ($495$ errors), one-shot centroid $\chi'^2_2$ marginalization yields $1.26\times$ $[0.96, 1.63]$ ($125$ errors), and two-pass MAP $\chi'^2_2$ marginalization reaches $2.53\times$ $[2.14, 3.08]$ ($62$ errors).
+
+On $X$-memory post-gap $Z$-phase tails ($\ppeak = 0.06, \tauphi = 88\,\mu\mathrm{s}, R = 96$; $30$ random sites $\times 500$ shots $= 15{,}000$ burst shots plus $20{,}000$ quiet calibration shots), a $12$-round sliding spatial matched-filter LLR calibrated at $p_{\mathrm{FA}} = 7.0\times 10^{-4}$ ($14 / 20{,}000$) detects $88.4\%$ of bursts with a median onset offset of $+1$ cycle. Background-subtracted syndrome centroids exhibit $\hat{\sigma}_{\mathrm{cent}} = 0.88\,\aq$, tightened to $\hat{\sigma}_{\mathrm{MAP}} = 0.59\,\aq$ by two-pass Gaussian matched-filter maximization---confirming that syndrome-only localization naturally falls within the $\sigloc \approx 0.4$--$0.9\,\aq$ regime analyzed in Suites~2--3. End-to-end Hard-Erasure degrades logical fidelity to $0.18\times$ $[0.16, 0.20]$ ($1{,}203$ vs.\ $218$ blind errors), whereas centroid 2D Gaussian marginalization achieves $1.74\times$ $[1.53, 1.99]$ ($125$ errors) and two-pass MAP marginalization reaches $1.91\times$ $[1.68, 2.21]$ ($114$ errors, vs.\ $87$ for Oracle-Exact at $2.51\times$).
+
+\begin{table*}[t]
+\centering
+\caption{Suite~4C sensor-free end-to-end burst detection, empirical localization RMSE ($\hat{\sigma}$ per axis), and paired cluster-bootstrap gains at $d = 9$ (zero external sensor or oracle timing).}
+\label{tab:suite4c}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Regime ($d = 9$) & Quiet $p_{\mathrm{FA}}$ & Burst TPR & $\hat{\sigma}_{\mathrm{cent}}$ [$\aq$] & $\hat{\sigma}_{\mathrm{MAP}}$ [$\aq$] & Blind $k$ & E2E Hard $k$ ($G$) & Centroid Bayes $k$ ($G$ [CI]) & Two-Pass MAP $k$ ($G$ [CI]) & Oracle $k$ ($G$) \\
+\midrule
+Class~I $Z$-disk ($r_b=2.5$, $30\mathrm{k}$ shots) & $4.4\times 10^{-4}$ & $95.0\%$ & $0.60$ & $0.40$ & 157 & 495 (0.32) & 125 (1.26 [0.96, 1.63]) & 62 (2.53 [2.14, 3.08]) & 16 (9.81) \\
+Class~III $X$-phase ($88\,\mu\mathrm{s}$, $15\mathrm{k}$ shots) & $7.0\times 10^{-4}$ & $88.4\%$ & $0.88$ & $0.59$ & 218 & 1,203 (0.18) & 125 (1.74 [1.53, 1.99]) & 114 (1.91 [1.68, 2.21]) & 87 (2.51) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\section{Deployment Guidelines and Scope Limitations}
 \label{sec:discussion}
 
-Synthesizing Suites~2--4 yields clear selection rules for real-time burst-aware MWPM controllers (Table~\ref{tab:guidelines}). Because Eqs.~\eqref{eq:bayes_disk}--\eqref{eq:bayes_gauss} depend only on radial offset $\|\mathbf{r}_i - \hat{\mathbf{r}}\|$ and calibrated device scales, per-edge weight updates can be precomputed into a compact lookup table indexed by $(\Delta x, \Delta y, \Delta t)$ and applied in microseconds upon a syndrome or phonon-sensor trigger~\cite{Orrell2021,Suzuki2022Q3DE,Tan2026PRA}. Notice that on maximal single-round $Z$-memory disks under high false-alarm trigger rates, Soft-Halo ($\phalo \approx 0.03$--$0.09$) provides superior quiet false-alarm safety ($1$ vs.\ $147$ errors at $d=9$) compared to unscaled $p_{\mathrm{peak}} = 0.75$ $\chi'^2_2$ convolution---or equivalently, multiplying Eq.~\eqref{eq:bayes_disk} by the posterior burst probability $P(\text{burst}\mid\text{trigger})$ unifies conditional optimality with quiet-round safety.
+Because Eqs.~\eqref{eq:bayes_disk}--\eqref{eq:bayes_gauss} depend only on radial distance $\|\mathbf{r}_i - \hat{\mathbf{r}}\|$ and calibrated device scales, modified DEM matchers or edge-weight deltas can be precomputed on a coarse $(\hat{x}, \hat{y}, \hat{t}_0)$ lookup grid (as implemented in Suite~4C with $0.5$--$1.0\,\aq$ grid spacing) and selected upon a syndrome or phonon-sensor trigger~\cite{Orrell2021,Suzuki2022Q3DE,Tan2026PRA}. For smooth post-gap-engineering $Z$-phase tails, 2D Gaussian marginalization (optionally paired with matched-filter MAP center estimation) provides $1.7\times$--$2.5\times$ conditional gain while maintaining quiet false-alarm rates near the burst-blind baseline. For sharp high-amplitude depolarizing disks, two-pass MAP + $\chi'^2_2$ marginalization outperforms unweighted centroids when trigger thresholds keep $p_{\mathrm{FA}} \lesssim 10^{-3}$, whereas Soft-Halo ($\phalo \approx 0.03$--$0.09$) or posterior-gated $\chi'^2_2$ priors are preferable if false triggers are frequent; for coarse uncertainty $\sigloc \gtrsim 1.2\,\aq$, multi-iteration EM or belief-propagation decoders~\cite{Nayak2026IterDec} become necessary.
 
-\begin{table}[t]
-\centering
-\caption{Operational decoder selection boundary across burst classes, localization uncertainty $\sigloc$, and false-alarm sensitivity.}
-\label{tab:guidelines}
-\small
-\begin{tabular}{@{}p{4.6cm}p{2.2cm}p{7.8cm}@{}}
-\toprule
-Burst Regime & Localization & Recommended Strategy \\
-\midrule
-Post-gap $Z$-phase tails ($\ppeak \lesssim 0.1$, $\tauphi \sim 33$--$400\,\mu\mathrm{s}$) & $\sigloc \lesssim 1.5\,\aq$ & \textbf{2D Gaussian Bayes Conv.\ (Eq.~\ref{eq:bayes_gauss})}: $87\%$--$96\%$ of oracle gain at $396\,\mu\mathrm{s}$, $>600\times$ lower false-alarm risk than hard erasure, robust to $3\times$ prior mismatch. \\
-\addlinespace
-Ta/Al depol.\ tails ($\tauqp \sim 5$--$36\,\mu\mathrm{s}$) & $\sigloc \lesssim 1.0\,\aq$ & \textbf{Noncentral-$\chi^2_2$ Bayes Conv.\ (Eq.~\ref{eq:bayes_disk})}: up to $8.68\times$ gain at $d=11$. \\
-\addlinespace
-Single-round maximal disk ($p_{\mathrm{core}} \approx 0.75$) & $\sigloc \le 1.0\,\aq$ & \textbf{Bayes Conv.} (high-confidence triggers) or \textbf{Soft-Halo} ($\phalo \approx 0.03$--$0.09$) when quiet false-alarm rate is non-negligible. \\
-\addlinespace
-High-amplitude disk, coarse localization & $\sigloc \gtrsim 1.2\,\aq$ & \textbf{Conservative Soft-Halo} ($\phalo \le 0.05$) for one-shot latency, or \textbf{iterative EM/BP}~\cite{Nayak2026IterDec} to resolve latent $\mathbf{r}_0$. \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Three scope limitations bound our study and motivate future work: (1) our Class~III circuits approximate coherent frequency detuning ($\Delta f < 0$~\cite{Kurilovich2025PRX}) as biased stochastic Pauli-$Z$ channels plus ancilla report flips, leaving coherent multi-round phase accumulation and $|2\rangle$-state leakage edges for future circuit-level extensions; (2) while Suite~4B verifies robustness to $+1$ to $+3$ cycle onset trigger delays and $3\times$ parameter miscalibration, integrating end-to-end blind syndrome-anomaly trigger ROC curves~\cite{Tan2026PRA,Kim2026LatticeSurgery} directly with Eq.~\eqref{eq:pfa_star} on experimental hardware traces remains an important next step; and (3) when chip-wide bursts exceed $2 r_b \gtrsim d$, single-patch reweighting saturates near $\pfail \approx 0.5$ and must be paired with gap engineering~\cite{McEwen2024PRL,Pinckney2026PRXQ}, phonon barriers~\cite{Iaia2022,Vallero2026TetrisQ}, dynamic routing~\cite{Suzuki2022Q3DE,Sane2023QCE,Chadwick2024QCE,Kim2026LatticeSurgery}, or modular multi-chip erasure coding~\cite{Xu2022}.
+Several limitations bound the scope of our results. First, our Class~III stabilizer model approximates quasi-static frequency shifts ($\Delta f < 0$~\cite{Kurilovich2025PRX}) as biased stochastic Pauli-$Z$ channels plus ancilla measurement flips, omitting coherent multi-round phase cancellation/interference and non-computational $|2\rangle$-state leakage. Second, we evaluate planar memory patches rather than active lattice-surgery CNOT operations~\cite{Kim2026LatticeSurgery} or magic-state distillation factories~\cite{Chadwick2024QCE}, where burst orientation relative to merge boundaries introduces additional routing constraints. Third, while Suite~4C implements a two-pass spatial MAP estimator ahead of MWPM, we have not directly benchmarked full multi-pass variational EM~\cite{Nayak2026IterDec} or correlated two-step matching on the same circuits. Finally, when chip-spanning bursts exceed $2 r_b \gtrsim d$, single-patch reweighting saturates near $\pfail \approx 0.5$ and must be combined with gap engineering~\cite{McEwen2024PRL,Pinckney2026PRXQ}, substrate phonon barriers~\cite{Iaia2022,Vallero2026TetrisQ}, or multi-chip erasure coding~\cite{Xu2022}.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Through $7{,}625{,}000$ paired circuit-level Stim trajectories ($29{,}800{,}000$ paired PyMatching evaluations) injected at continuous six-decimal spatial-weight precision, we have established that burst-aware MWPM decoding under realistic localization error and trigger uncertainty is governed by an anisotropic LLR percolation trade-off. Hard-erasure halo padding degrades conditional logical fidelity down to $0.06\times$--$0.28\times$ of burst-blind decoding and inflates quiet-round false-alarm failures by over two to three orders of magnitude. Replacing binary erasure halos with tuning-free closed-form Bayesian spatial convolution (exact noncentral-$\chi^2_2$ for disk bursts; exact 2D Gaussian convolution for smooth profiles) eliminates ad-hoc halo hyperparameters, achieves $8.68\times$ suppression on $33\,\mu\mathrm{s}$ Ta/Al depolarizing tails, recovers $87\%$--$96\%$ of the oracle matching gain on $396\,\mu\mathrm{s}$ Willow/Kurilovich-class phase bursts, maintains robustness across $3\times$ prior miscalibration and finite trigger latency, and suppresses quiet-round false-alarm risk by $>600\times$.
+Using $7.74\times 10^6$ paired circuit-level Stim trajectories ($3.01\times 10^7$ PyMatching evaluations), we have quantified how spatial localization error, parameter mismatch, and quiet-round false alarms affect burst-reweighted surface-code decoding. Naive hard-erasure halo padding degrades conditional fidelity when erased crescents narrow healthy boundary clearance on depolarizing disks ($0.28\times$ at $r_b = 2.5\,\aq, d = 9$) and across all tested long-tail $Z$-biased phase bursts ($0.06\times$--$0.38\times$), while inducing percent-level logical failure rates upon quiet-round false alarms. Analytic Bayesian marginalization of calibrated disk and Gaussian burst profiles avoids ad-hoc halo padding, reaches $8.68\times$ suppression on $33\,\mu\mathrm{s}$ depolarizing tails ($d = 11$) and $1.81\times$--$2.42\times$ ($87\%$--$96\%$ of oracle gain) on $396\,\mu\mathrm{s}$ phase tails, tolerates $3\times$ parameter miscalibration and $1$--$3$ cycle onset latency, and keeps quiet false-alarm risk within $1.8\times 10^{-4}$ at $d = 9$. Coupled with syndrome-only burst detection and two-pass MAP localization, this approach achieves $1.91\times$--$2.53\times$ end-to-end error suppression without external sensors.
 
 \section*{Acknowledgments}
-All circuit-level simulation code, exact paired and cluster-bootstrap statistics, figure scripts, and automated regression guards are publicly archived under the MIT License for full independent reproduction. The author thanks the developers of Stim and PyMatching for open-source fault-tolerant simulation infrastructure.
+All circuit-level simulation code, paired and cluster-bootstrap statistics, figure scripts, and automated regression tests are archived under the MIT License for independent reproduction. The author thanks the developers of Stim and PyMatching for open-source fault-tolerant simulation tools.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}

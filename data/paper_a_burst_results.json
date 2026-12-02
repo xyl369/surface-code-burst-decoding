@@ -1,12 +1,12 @@
 {
   "metadata": {
     "paper": "Paper A \u2014 Soft-Halo & Bayesian-Convolved Surface-Code Burst Decoding",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "stim_version": "1.16.0",
     "pymatching_version": "2.4.0",
     "paired_shots": true,
     "spatial_weight_quantization": "none_exact_6dec",
-    "elapsed_seconds": 1814.22,
+    "elapsed_seconds": 2831.7,
     "trajectories_by_suite": {
       "suite_1_baseline": 3100000,
       "suite_2a_center_sweep": 1620000,
@@ -17,8 +17,9 @@
       "suite_3b_z_phase_tails": 365000,
       "suite_4a_quiet_false_alarm": 630000,
       "suite_4b_prior_mismatch": 30000,
-      "total_unique_circuit_trajectories": 7625000,
-      "total_decoder_evaluations": 29800000
+      "suite_4c_blind_end_to_end": 115000,
+      "total_unique_circuit_trajectories": 7740000,
+      "total_decoder_evaluations": 30095000
     }
   },
   "suite_1_baseline": {
@@ -8657,6 +8658,223 @@
           "gain_vs_blind": 1.7911877394636015,
           "gain_ci_lo": 1.6564533732130318,
           "gain_ci_hi": 1.9430432386236962
+        }
+      }
+    }
+  },
+  "suite_4c_end_to_end": {
+    "z_disk_end_to_end": {
+      "d": 9,
+      "rounds": 9,
+      "r_b": 2.5,
+      "p_core": 0.75,
+      "n_sites": 50,
+      "shots_per_site": 600,
+      "burst_shots": 30000,
+      "quiet_calibration_shots": 50000,
+      "quiet_fa_count": 22,
+      "quiet_fa_rate": 0.00044,
+      "quiet_blind_failures": 0,
+      "trigger_threshold_2rd": 18,
+      "tpr": 0.9496333333333333,
+      "empirical_sigma_centroid_aq": 0.6035,
+      "empirical_sigma_map_aq": 0.4032,
+      "lut_entries_built": 419,
+      "decoders": {
+        "blind": {
+          "shots": 30000,
+          "k_dec": 157,
+          "p_fail": 0.005233333333333334,
+          "p_fail_lo": 0.004477813393466071,
+          "p_fail_hi": 0.006115545435499924,
+          "gain_vs_blind": 1.0,
+          "gain_ci_lo": 1.0,
+          "gain_ci_hi": 1.0
+        },
+        "e2e_hard": {
+          "shots": 30000,
+          "k_dec": 495,
+          "p_fail": 0.0165,
+          "p_fail_lo": 0.015119160668218171,
+          "p_fail_hi": 0.01800464650109745,
+          "is_zero_count": false,
+          "n_helped": 108,
+          "n_hurt": 446,
+          "n_both_fail": 49,
+          "gain_vs_blind": 0.31717171717171716,
+          "gain_ci_lo": 0.25535540953341646,
+          "gain_ci_hi": 0.3779105218377765,
+          "shot_bootstrap_ci": [
+            0.2674879681941829,
+            0.36933286101443097
+          ],
+          "ci_method": "cluster_bootstrap_over_sites"
+        },
+        "e2e_centroid_bayes": {
+          "shots": 30000,
+          "k_dec": 125,
+          "p_fail": 0.004166666666666667,
+          "p_fail_lo": 0.003498524478334352,
+          "p_fail_hi": 0.00496177415272872,
+          "is_zero_count": false,
+          "n_helped": 125,
+          "n_hurt": 93,
+          "n_both_fail": 32,
+          "gain_vs_blind": 1.256,
+          "gain_ci_lo": 0.9571351490236383,
+          "gain_ci_hi": 1.6285714285714286,
+          "shot_bootstrap_ci": [
+            1.0201116417139908,
+            1.5496128941441438
+          ],
+          "ci_method": "cluster_bootstrap_over_sites"
+        },
+        "e2e_twopass_map": {
+          "shots": 30000,
+          "k_dec": 62,
+          "p_fail": 0.0020666666666666667,
+          "p_fail_lo": 0.0016126176770605448,
+          "p_fail_hi": 0.002648218689381146,
+          "is_zero_count": false,
+          "n_helped": 123,
+          "n_hurt": 28,
+          "n_both_fail": 34,
+          "gain_vs_blind": 2.532258064516129,
+          "gain_ci_lo": 2.136940022213995,
+          "gain_ci_hi": 3.075545689974103,
+          "shot_bootstrap_ci": [
+            2.026315789473684,
+            3.3751249999999993
+          ],
+          "ci_method": "cluster_bootstrap_over_sites"
+        },
+        "oracle": {
+          "shots": 30000,
+          "k_dec": 16,
+          "p_fail": 0.0005333333333333334,
+          "p_fail_lo": 0.0003283262165067899,
+          "p_fail_hi": 0.0008662361154494488,
+          "is_zero_count": false,
+          "n_helped": 150,
+          "n_hurt": 9,
+          "n_both_fail": 7,
+          "gain_vs_blind": 9.8125,
+          "gain_ci_lo": 6.909090909090909,
+          "gain_ci_hi": 16.6,
+          "shot_bootstrap_ci": [
+            6.422727272727273,
+            17.75069444444444
+          ],
+          "ci_method": "cluster_bootstrap_over_sites"
+        }
+      }
+    },
+    "x_phase_end_to_end": {
+      "d": 9,
+      "rounds": 96,
+      "r_b_fwhm": 1.8,
+      "p_peak_z": 0.06,
+      "tau_cycles": 80.0,
+      "n_sites": 30,
+      "shots_per_site": 500,
+      "burst_shots": 15000,
+      "quiet_calibration_shots": 20000,
+      "quiet_fa_count": 14,
+      "quiet_fa_rate": 0.0007,
+      "quiet_blind_failures": 1,
+      "matched_filter_window": 12,
+      "matched_filter_threshold": 27.951,
+      "tpr": 0.8835333333333333,
+      "median_onset_error_cycles": 1.0,
+      "empirical_sigma_centroid_aq": 0.8775,
+      "empirical_sigma_map_aq": 0.5948,
+      "lut_entries_built": 750,
+      "decoders": {
+        "blind": {
+          "shots": 15000,
+          "k_dec": 218,
+          "p_fail": 0.014533333333333334,
+          "p_fail_lo": 0.012738679356044042,
+          "p_fail_hi": 0.016576577008659357,
+          "gain_vs_blind": 1.0,
+          "gain_ci_lo": 1.0,
+          "gain_ci_hi": 1.0
+        },
+        "e2e_hard": {
+          "shots": 15000,
+          "k_dec": 1203,
+          "p_fail": 0.0802,
+          "p_fail_lo": 0.07596024302935993,
+          "p_fail_hi": 0.08465472117395469,
+          "is_zero_count": false,
+          "n_helped": 129,
+          "n_hurt": 1114,
+          "n_both_fail": 89,
+          "gain_vs_blind": 0.18121363258520365,
+          "gain_ci_lo": 0.16231174839263285,
+          "gain_ci_hi": 0.19982247655525429,
+          "shot_bootstrap_ci": [
+            0.1568145170045379,
+            0.20712016358674068
+          ],
+          "ci_method": "cluster_bootstrap_over_sites"
+        },
+        "e2e_centroid_bayes": {
+          "shots": 15000,
+          "k_dec": 125,
+          "p_fail": 0.008333333333333333,
+          "p_fail_lo": 0.006999193749379451,
+          "p_fail_hi": 0.009919237408226644,
+          "is_zero_count": false,
+          "n_helped": 132,
+          "n_hurt": 39,
+          "n_both_fail": 86,
+          "gain_vs_blind": 1.744,
+          "gain_ci_lo": 1.5270092460881934,
+          "gain_ci_hi": 1.992830882352942,
+          "shot_bootstrap_ci": [
+            1.4861111111111112,
+            2.019622697563874
+          ],
+          "ci_method": "cluster_bootstrap_over_sites"
+        },
+        "e2e_twopass_map": {
+          "shots": 15000,
+          "k_dec": 114,
+          "p_fail": 0.0076,
+          "p_fail_lo": 0.0063307399097038905,
+          "p_fail_hi": 0.009121400094374565,
+          "is_zero_count": false,
+          "n_helped": 136,
+          "n_hurt": 32,
+          "n_both_fail": 82,
+          "gain_vs_blind": 1.912280701754386,
+          "gain_ci_lo": 1.6771592973955178,
+          "gain_ci_hi": 2.2065217391304346,
+          "shot_bootstrap_ci": [
+            1.6433970099667774,
+            2.250058411214953
+          ],
+          "ci_method": "cluster_bootstrap_over_sites"
+        },
+        "oracle": {
+          "shots": 15000,
+          "k_dec": 87,
+          "p_fail": 0.0058,
+          "p_fail_lo": 0.004704900420087399,
+          "p_fail_hi": 0.007148161298059582,
+          "is_zero_count": false,
+          "n_helped": 162,
+          "n_hurt": 31,
+          "n_both_fail": 56,
+          "gain_vs_blind": 2.5057471264367814,
+          "gain_ci_lo": 2.1764569716775597,
+          "gain_ci_hi": 2.9111181434599156,
+          "shot_bootstrap_ci": [
+            2.061209029066172,
+            3.086970108695652
+          ],
+          "ci_method": "cluster_bootstrap_over_sites"
         }
       }
     }

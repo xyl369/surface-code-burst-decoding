@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -884,17 +885,348 @@ def run_suite_4_false_alarm_and_mismatch() -> Dict:
     }
 
 
+# ---------------------------------------------------------------------------
+# Suite 4C: End-to-End Syndrome-Only Trigger, Centroid vs. Two-Pass MAP Localization
+# ---------------------------------------------------------------------------
+
+def run_suite_4c_end_to_end_syndrome_localization() -> Dict:
+    """
+    End-to-end evaluation without external sensors or injected localization offsets:
+      Pass 1: Detect burst onset t0_hat and estimate epicenter from raw detector syndromes
+              using either (a) unweighted detector centroid or (b) spatial log-likelihood
+              MAP estimation (two-pass latent-center baseline).
+      Pass 2: Snap (r_hat, t0_hat) to a hardware lookup grid and decode with PyMatching.
+    """
+    p_phys = 1.0e-3
+    d = 9
+    rng = np.random.default_rng(20261204)
+
+    # --- Part 1: Single-round depolarizing disk (Z-memory, d=9, R=9, r_b=2.5 a_q) ---
+    print("[Suite 4C-1] Blind end-to-end syndrome trigger & two-pass MAP on Z-disks...", flush=True)
+    base_z = build_base_circuit(d, d, p_phys, basis="z")
+    ps_z = pre_split_circuit_str(base_z)
+    data_z, anc_z, (xmin, xmax, ymin, ymax) = _extract_qubit_roles(base_z)
+    m_blind_z = make_matcher(base_z)
+    dc_z = base_z.get_detector_coordinates()
+    xy_z = np.array([[dc_z[i][0], dc_z[i][1]] for i in range(len(dc_z))])
+    t_z = np.array([int(round(dc_z[i][2])) for i in range(len(dc_z))])
+
+    # Calibrate 2-round detector-sum threshold on 50,000 quiet trajectories
+    n_quiet_z = 50_000
+    qz, qz_obs = base_z.compile_detector_sampler(seed=81001).sample(n_quiet_z, separate_observables=True)
+    qz_obs_f = qz_obs[:, 0]
+    rc_qz = np.stack([qz[:, t_z == r].sum(axis=1) for r in range(d)], axis=1)
+    rc2_qz = rc_qz[:, :-1] + rc_qz[:, 1:]
+    th_z = 18  # empirical quiet p_FA < 5e-4
+    quiet_fa_mask_z = rc2_qz.max(axis=1) >= th_z
+    quiet_fa_count_z = int(quiet_fa_mask_z.sum())
+    quiet_blind_fail_z = int((m_blind_z.decode_batch(qz)[:, 0] != qz_obs_f).sum())
+
+    gx_z = np.arange(xmin, xmax + 0.01, 1.0)  # 0.5 a_q grid spacing
+    gy_z = np.arange(ymin, ymax + 0.01, 1.0)
+    map_grid_z = np.array([(x, y) for x in gx_z for y in gy_z])
+    lut_z: Dict[Tuple[int, int, int], Tuple[pymatching.Matching, pymatching.Matching, pymatching.Matching]] = {}
+
+    def _get_z_lut(ix: int, iy: int, rh: int):
+        key = (ix, iy, rh)
+        if key not in lut_z:
+            c_est = (float(gx_z[ix]), float(gy_z[iy]))
+            dw_h, aw_h = compute_spatial_weights(data_z, anc_z, c_est, 2.5, mode="hard_halo", halo_pad=1.0)
+            dw_b, aw_b = compute_spatial_weights(data_z, anc_z, c_est, 2.5, mode="bayes_disk", sigma_loc=0.50)
+            dw_m, aw_m = compute_spatial_weights(data_z, anc_z, c_est, 2.5, mode="bayes_disk", sigma_loc=0.40)
+            lut_z[key] = (
+                make_matcher(inject_burst_fast(ps_z, dw_h, aw_h, rh, 1, 0.75, 0.0, "depolarizing")),
+                make_matcher(inject_burst_fast(ps_z, dw_b, aw_b, rh, 1, 0.75, 0.0, "depolarizing")),
+                make_matcher(inject_burst_fast(ps_z, dw_m, aw_m, rh, 1, 0.75, 0.0, "depolarizing")),
+            )
+        return lut_z[key]
+
+    n_sites_z, shots_per_site_z = 50, 600
+    agg_z = {k: [] for k in ("blind", "e2e_hard", "e2e_centroid_bayes", "e2e_twopass_map", "oracle")}
+    sq_cent_z, sq_map_z = [], []
+    n_trig_z = 0
+    for site in range(n_sites_z):
+        cx = float(rng.uniform(xmin + 1.5, xmax - 1.5))
+        cy = float(rng.uniform(ymin + 1.5, ymax - 1.5))
+        dw_t, aw_t = compute_spatial_weights(data_z, anc_z, (cx, cy), 2.5, mode="disk")
+        tc = inject_burst_fast(ps_z, dw_t, aw_t, d // 2, 1, 0.75, 0.0, "depolarizing")
+        m_or = make_matcher(tc)
+        bd, obs = tc.compile_detector_sampler(seed=82000 + site).sample(shots_per_site_z, separate_observables=True)
+        obs_f = obs[:, 0]
+        blind_err = m_blind_z.decode_batch(bd)[:, 0] != obs_f
+        or_err = m_or.decode_batch(bd)[:, 0] != obs_f
+        agg_z["blind"].append(blind_err)
+        agg_z["oracle"].append(or_err)
+
+        hard_err = blind_err.copy()
+        cent_err = blind_err.copy()
+        map_err = blind_err.copy()
+
+        rc = np.stack([bd[:, t_z == r].sum(axis=1) for r in range(d)], axis=1)
+        rc2 = rc[:, :-1] + rc[:, 1:]
+        rh_arr = np.argmax(rc2, axis=1)
+        fired = rc2.max(axis=1) >= th_z
+        n_trig_z += int(fired.sum())
+
+        b_cent: Dict[Tuple[int, int, int], List[int]] = {}
+        b_map: Dict[Tuple[int, int, int], List[int]] = {}
+        for s_idx in np.where(fired)[0]:
+            rh = int(rh_arr[s_idx])
+            mask = (t_z == rh) | (t_z == rh + 1)
+            s_vec = bd[s_idx, mask].astype(float)
+            act = xy_z[mask & bd[s_idx]]
+            cent = act.mean(axis=0)
+            sq_cent_z.append(((cent[0] - cx) ** 2 + (cent[1] - cy) ** 2) / 4.0)
+            ix_c = int(np.argmin(np.abs(gx_z - cent[0])))
+            iy_c = int(np.argmin(np.abs(gy_z - cent[1])))
+            b_cent.setdefault((ix_c, iy_c, rh), []).append(int(s_idx))
+
+            d2 = (map_grid_z[:, None, 0] - xy_z[mask][None, :, 0]) ** 2 + (map_grid_z[:, None, 1] - xy_z[mask][None, :, 1]) ** 2
+            in_d = (d2 <= 5.5 ** 2).astype(float)
+            ll = in_d @ (s_vec * math.log(0.42 / 0.008) + (1.0 - s_vec) * math.log(0.58 / 0.992))
+            mx, my = map_grid_z[int(np.argmax(ll))]
+            sq_map_z.append(((mx - cx) ** 2 + (my - cy) ** 2) / 4.0)
+            ix_m = int(np.argmin(np.abs(gx_z - mx)))
+            iy_m = int(np.argmin(np.abs(gy_z - my)))
+            b_map.setdefault((ix_m, iy_m, rh), []).append(int(s_idx))
+
+        for key_lut, idxs in b_cent.items():
+            mh, mb, _ = _get_z_lut(*key_lut)
+            sub = bd[idxs]
+            hard_err[idxs] = mh.decode_batch(sub)[:, 0] != obs_f[idxs]
+            cent_err[idxs] = mb.decode_batch(sub)[:, 0] != obs_f[idxs]
+        for key_lut, idxs in b_map.items():
+            _, _, mm = _get_z_lut(*key_lut)
+            sub = bd[idxs]
+            map_err[idxs] = mm.decode_batch(sub)[:, 0] != obs_f[idxs]
+
+        agg_z["e2e_hard"].append(hard_err)
+        agg_z["e2e_centroid_bayes"].append(cent_err)
+        agg_z["e2e_twopass_map"].append(map_err)
+
+    tot_z = n_sites_z * shots_per_site_z
+    kb_z = int(np.sum(np.concatenate(agg_z["blind"])))
+    pb_z, pblo_z, pbhi_z = wilson_ci(kb_z, tot_z)
+    dec_z = {
+        "blind": {
+            "shots": tot_z, "k_dec": kb_z, "p_fail": pb_z,
+            "p_fail_lo": pblo_z, "p_fail_hi": pbhi_z,
+            "gain_vs_blind": 1.0, "gain_ci_lo": 1.0, "gain_ci_hi": 1.0,
+        }
+    }
+    for k in ("e2e_hard", "e2e_centroid_bayes", "e2e_twopass_map", "oracle"):
+        dec_z[k] = cluster_paired_gain_stats(agg_z["blind"], agg_z[k], seed=83000 + len(k))
+    sigma_cent_z = math.sqrt(float(np.mean(sq_cent_z)) / 2.0)
+    sigma_map_z = math.sqrt(float(np.mean(sq_map_z)) / 2.0)
+    print(f"  [4C-Z] shots={tot_z:,}, quiet_pFA={quiet_fa_count_z}/{n_quiet_z} ({quiet_fa_count_z/n_quiet_z:.5f}), "
+          f"TPR={n_trig_z/tot_z:.4f}, sigma_cent={sigma_cent_z:.3f} a_q, sigma_MAP={sigma_map_z:.3f} a_q | "
+          f"blind={kb_z}, hard={dec_z['e2e_hard']['k_dec']} ({dec_z['e2e_hard']['gain_vs_blind']:.2f}x), "
+          f"cent_bayes={dec_z['e2e_centroid_bayes']['k_dec']} ({dec_z['e2e_centroid_bayes']['gain_vs_blind']:.2f}x), "
+          f"map_bayes={dec_z['e2e_twopass_map']['k_dec']} ({dec_z['e2e_twopass_map']['gain_vs_blind']:.2f}x), "
+          f"oracle={dec_z['oracle']['k_dec']}", flush=True)
+
+    # --- Part 2: Post-gap Z-biased phase burst (X-memory, d=9, R=96, p_peak=0.06, tau=80c) ---
+    print("[Suite 4C-2] Blind spatial matched-filter trigger & two-pass MAP on X-memory phase tails...", flush=True)
+    R_x = 96
+    dur_x = 84
+    r0_true_x = 6
+    base_x = build_base_circuit(d, R_x, p_phys, basis="x")
+    ps_x = pre_split_circuit_str(base_x)
+    data_x, anc_x, (xmin_x, xmax_x, ymin_x, ymax_x) = _extract_qubit_roles(base_x)
+    m_blind_x = make_matcher(base_x)
+    dc_x = base_x.get_detector_coordinates()
+    xy_x = np.array([[dc_x[i][0], dc_x[i][1]] for i in range(len(dc_x))])
+    t_x = np.array([int(round(dc_x[i][2])) for i in range(len(dc_x))])
+    mid_mask = (t_x >= 1) & (t_x < R_x)
+    xy_r1 = xy_x[t_x == 1]
+
+    # Calibrate empirical quiet detector firing rate & 12-round matched-filter threshold
+    n_quiet_x = 20_000
+    qx, qx_obs = base_x.compile_detector_sampler(seed=84001).sample(n_quiet_x, separate_observables=True)
+    qx_obs_f = qx_obs[:, 0]
+    q_3d = qx[:, mid_mask].reshape(n_quiet_x, R_x - 1, -1).astype(np.float32)
+    p_bg_emp = float(np.clip(q_3d.mean(), 1e-4, 0.25))
+
+    gx_x = np.arange(xmin_x, xmax_x + 0.01, 2.0)  # 1.0 a_q LUT grid (9x9 = 81 centers)
+    gy_x = np.arange(ymin_x, ymax_x + 0.01, 2.0)
+    lut_grid_x = np.array([(x, y) for x in gx_x for y in gy_x])
+    d2_r1 = ((lut_grid_x[:, None, 0] - xy_r1[None, :, 0]) ** 2 + (lut_grid_x[:, None, 1] - xy_r1[None, :, 1]) ** 2) / 4.0
+    p_sig_x = np.clip(p_bg_emp + 0.085 * np.exp(-d2_r1 / (2.0 * 1.53 ** 2)), 1e-4, 0.49)
+    w_diff_x = (np.log(p_sig_x / p_bg_emp) - np.log((1.0 - p_sig_x) / (1.0 - p_bg_emp))).T.astype(np.float32)
+    win_x = 12
+    bias_x = (win_x * np.log((1.0 - p_sig_x) / (1.0 - p_bg_emp)).sum(axis=1)).astype(np.float32)
+
+    q_win = np.lib.stride_tricks.sliding_window_view(q_3d, win_x, axis=1).sum(axis=-1)
+    scores_q = np.tensordot(q_win, w_diff_x, axes=([2], [0])) + bias_x[None, None, :]
+    max_q = scores_q.max(axis=(1, 2))
+    th_mf_x = float(np.quantile(max_q, 0.999) + 0.5)  # quiet p_FA <= 1e-3
+    quiet_fa_count_x = int((max_q >= th_mf_x).sum())
+    quiet_blind_fail_x = int((m_blind_x.decode_batch(qx)[:, 0] != qx_obs_f).sum())
+
+    lut_x: Dict[Tuple[int, int, int], Tuple[pymatching.Matching, pymatching.Matching, pymatching.Matching]] = {}
+
+    def _get_x_lut(ix: int, iy: int, t_bin: int):
+        # Snap onset round to 4-cycle bins to keep LUT compact
+        r_start = max(1, min(R_x - 20, t_bin * 4 + 2))
+        dur_use = min(dur_x, R_x - r_start - 4)
+        key = (ix, iy, r_start)
+        if key not in lut_x:
+            c_est = (float(gx_x[ix]), float(gy_x[iy]))
+            dw_h, aw_h = compute_spatial_weights(data_x, anc_x, c_est, 1.8, mode="hard_halo", halo_pad=1.0)
+            dw_b, aw_b = compute_spatial_weights(data_x, anc_x, c_est, 1.8, mode="bayes_gaussian", sigma_loc=1.05)
+            dw_m, aw_m = compute_spatial_weights(data_x, anc_x, c_est, 1.8, mode="bayes_gaussian", sigma_loc=0.70)
+            lut_x[key] = (
+                make_matcher(inject_burst_fast(ps_x, dw_h, aw_h, r_start, dur_use, 0.48, 80.0, "z_biased_phase", 0.05)),
+                make_matcher(inject_burst_fast(ps_x, dw_b, aw_b, r_start, dur_use, 0.06, 80.0, "z_biased_phase", 0.05)),
+                make_matcher(inject_burst_fast(ps_x, dw_m, aw_m, r_start, dur_use, 0.06, 80.0, "z_biased_phase", 0.05)),
+            )
+        return lut_x[key]
+
+    n_sites_x, shots_per_site_x = 30, 500
+    agg_x = {k: [] for k in ("blind", "e2e_hard", "e2e_centroid_bayes", "e2e_twopass_map", "oracle")}
+    sq_cent_x, sq_map_x, dt_errs_x = [], [], []
+    n_trig_x = 0
+    for site in range(n_sites_x):
+        cx = float(rng.uniform(xmin_x + 2.0, xmax_x - 2.0))
+        cy = float(rng.uniform(ymin_x + 2.0, ymax_x - 2.0))
+        dw_t, aw_t = compute_spatial_weights(data_x, anc_x, (cx, cy), 1.8, mode="gaussian")
+        tc_x = inject_burst_fast(ps_x, dw_t, aw_t, r0_true_x, dur_x, 0.06, 80.0, "z_biased_phase", 0.05)
+        m_or_x = make_matcher(tc_x)
+        bx, obs = tc_x.compile_detector_sampler(seed=85000 + site).sample(shots_per_site_x, separate_observables=True)
+        obs_f = obs[:, 0]
+        blind_err = m_blind_x.decode_batch(bx)[:, 0] != obs_f
+        or_err = m_or_x.decode_batch(bx)[:, 0] != obs_f
+        agg_x["blind"].append(blind_err)
+        agg_x["oracle"].append(or_err)
+
+        hard_err = blind_err.copy()
+        cent_err = blind_err.copy()
+        map_err = blind_err.copy()
+
+        b_3d = bx[:, mid_mask].reshape(shots_per_site_x, R_x - 1, -1).astype(np.float32)
+        b_win = np.lib.stride_tricks.sliding_window_view(b_3d, win_x, axis=1).sum(axis=-1)
+        sc_b = np.tensordot(b_win, w_diff_x, axes=([2], [0])) + bias_x[None, None, :]
+        over = sc_b.max(axis=2) >= th_mf_x
+        fired = over.any(axis=1)
+        n_trig_x += int(fired.sum())
+
+        bc_x: Dict[Tuple[int, int, int], List[int]] = {}
+        bm_x: Dict[Tuple[int, int, int], List[int]] = {}
+        for s_idx in np.where(fired)[0]:
+            w_idx = int(np.argmax(over[s_idx]))
+            t0_hat = w_idx + 1
+            dt_errs_x.append(t0_hat - r0_true_x)
+            t_bin = t0_hat // 4
+            # Accumulate 16 rounds from t0_hat for spatial estimation
+            w_use = min(R_x - 1, w_idx + 16)
+            cnt_vec = b_3d[s_idx, w_idx:w_use].sum(axis=0)
+            # Subtract quiet background expectation before computing centroid
+            excess = np.maximum(0.0, cnt_vec - (w_use - w_idx) * p_bg_emp)
+            if excess.sum() > 0:
+                cent = (excess[:, None] * xy_r1).sum(axis=0) / excess.sum()
+            else:
+                cent = (cnt_vec[:, None] * xy_r1).sum(axis=0) / max(1.0, cnt_vec.sum())
+            sq_cent_x.append(((cent[0] - cx) ** 2 + (cent[1] - cy) ** 2) / 4.0)
+            ix_c = int(np.argmin(np.abs(gx_x - cent[0])))
+            iy_c = int(np.argmin(np.abs(gy_x - cent[1])))
+            bc_x.setdefault((ix_c, iy_c, t_bin), []).append(int(s_idx))
+
+            ll_vec = cnt_vec @ w_diff_x + ((w_use - w_idx) / win_x) * bias_x
+            best_c = lut_grid_x[int(np.argmax(ll_vec))]
+            sq_map_x.append(((best_c[0] - cx) ** 2 + (best_c[1] - cy) ** 2) / 4.0)
+            ix_m = int(np.argmin(np.abs(gx_x - best_c[0])))
+            iy_m = int(np.argmin(np.abs(gy_x - best_c[1])))
+            bm_x.setdefault((ix_m, iy_m, t_bin), []).append(int(s_idx))
+
+        for key_lut, idxs in bc_x.items():
+            mh, mb, _ = _get_x_lut(*key_lut)
+            sub = bx[idxs]
+            hard_err[idxs] = mh.decode_batch(sub)[:, 0] != obs_f[idxs]
+            cent_err[idxs] = mb.decode_batch(sub)[:, 0] != obs_f[idxs]
+        for key_lut, idxs in bm_x.items():
+            _, _, mm = _get_x_lut(*key_lut)
+            sub = bx[idxs]
+            map_err[idxs] = mm.decode_batch(sub)[:, 0] != obs_f[idxs]
+
+        agg_x["e2e_hard"].append(hard_err)
+        agg_x["e2e_centroid_bayes"].append(cent_err)
+        agg_x["e2e_twopass_map"].append(map_err)
+
+    tot_x = n_sites_x * shots_per_site_x
+    kb_x = int(np.sum(np.concatenate(agg_x["blind"])))
+    pb_x, pblo_x, pbhi_x = wilson_ci(kb_x, tot_x)
+    dec_x = {
+        "blind": {
+            "shots": tot_x, "k_dec": kb_x, "p_fail": pb_x,
+            "p_fail_lo": pblo_x, "p_fail_hi": pbhi_z,
+            "gain_vs_blind": 1.0, "gain_ci_lo": 1.0, "gain_ci_hi": 1.0,
+        }
+    }
+    dec_x["blind"]["p_fail_hi"] = pbhi_x
+    for k in ("e2e_hard", "e2e_centroid_bayes", "e2e_twopass_map", "oracle"):
+        dec_x[k] = cluster_paired_gain_stats(agg_x["blind"], agg_x[k], seed=86000 + len(k))
+    sigma_cent_x = math.sqrt(float(np.mean(sq_cent_x)) / 2.0) if sq_cent_x else 0.0
+    sigma_map_x = math.sqrt(float(np.mean(sq_map_x)) / 2.0) if sq_map_x else 0.0
+    print(f"  [4C-X] shots={tot_x:,}, LUT={len(lut_x)}, quiet_pFA={quiet_fa_count_x}/{n_quiet_x} ({quiet_fa_count_x/n_quiet_x:.5f}), "
+          f"TPR={n_trig_x/tot_x:.4f}, sigma_cent={sigma_cent_x:.3f} a_q, sigma_MAP={sigma_map_x:.3f} a_q | "
+          f"blind={kb_x}, hard={dec_x['e2e_hard']['k_dec']} ({dec_x['e2e_hard']['gain_vs_blind']:.2f}x), "
+          f"cent_bayes={dec_x['e2e_centroid_bayes']['k_dec']} ({dec_x['e2e_centroid_bayes']['gain_vs_blind']:.2f}x), "
+          f"map_bayes={dec_x['e2e_twopass_map']['k_dec']} ({dec_x['e2e_twopass_map']['gain_vs_blind']:.2f}x), "
+          f"oracle={dec_x['oracle']['k_dec']}", flush=True)
+
+    return {
+        "z_disk_end_to_end": {
+            "d": d, "rounds": d, "r_b": 2.5, "p_core": 0.75,
+            "n_sites": n_sites_z, "shots_per_site": shots_per_site_z, "burst_shots": tot_z,
+            "quiet_calibration_shots": n_quiet_z, "quiet_fa_count": quiet_fa_count_z,
+            "quiet_fa_rate": quiet_fa_count_z / n_quiet_z, "quiet_blind_failures": quiet_blind_fail_z,
+            "trigger_threshold_2rd": th_z, "tpr": n_trig_z / tot_z,
+            "empirical_sigma_centroid_aq": round(sigma_cent_z, 4),
+            "empirical_sigma_map_aq": round(sigma_map_z, 4),
+            "lut_entries_built": len(lut_z),
+            "decoders": dec_z,
+        },
+        "x_phase_end_to_end": {
+            "d": d, "rounds": R_x, "r_b_fwhm": 1.8, "p_peak_z": 0.06, "tau_cycles": 80.0,
+            "n_sites": n_sites_x, "shots_per_site": shots_per_site_x, "burst_shots": tot_x,
+            "quiet_calibration_shots": n_quiet_x, "quiet_fa_count": quiet_fa_count_x,
+            "quiet_fa_rate": quiet_fa_count_x / n_quiet_x, "quiet_blind_failures": quiet_blind_fail_x,
+            "matched_filter_window": win_x, "matched_filter_threshold": round(th_mf_x, 3),
+            "tpr": n_trig_x / tot_x,
+            "median_onset_error_cycles": float(np.median(dt_errs_x)) if dt_errs_x else 0.0,
+            "empirical_sigma_centroid_aq": round(sigma_cent_x, 4),
+            "empirical_sigma_map_aq": round(sigma_map_x, 4),
+            "lut_entries_built": len(lut_x),
+            "decoders": dec_x,
+        },
+    }
+
+
 def main() -> None:
     t0 = time.time()
     out_path = Path(__file__).resolve().parent.parent / "data" / "paper_a_burst_results.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    s1 = run_suite_1_baseline()
-    s2a, s2a_aniso = run_suite_2a_center_sweep()
-    s2b = run_suite_2b_soft_halo_sweep()
-    s2c = run_suite_2c_random_die_jitter()
-    s3 = run_suite_3_temporal_and_phase_bursts()
-    s4 = run_suite_4_false_alarm_and_mismatch()
+    if "--only-suite-4c" in sys.argv and out_path.exists():
+        existing = json.loads(out_path.read_text(encoding="utf-8"))
+        s1 = existing["suite_1_baseline"]
+        s2a = existing["suite_2a_center_sweep"]
+        s2a_aniso = existing["suite_2a_anisotropy"]
+        s2b = existing["suite_2b_soft_halo_sweep"]
+        s2c = existing["suite_2c_random_die_jitter"]
+        s3 = existing["suite_3_temporal_and_phase"]
+        s4 = existing["suite_4_false_alarm_and_mismatch"]
+        s4c = run_suite_4c_end_to_end_syndrome_localization()
+        prev_elapsed = float(existing.get("metadata", {}).get("elapsed_seconds", 0.0))
+    else:
+        s1 = run_suite_1_baseline()
+        s2a, s2a_aniso = run_suite_2a_center_sweep()
+        s2b = run_suite_2b_soft_halo_sweep()
+        s2c = run_suite_2c_random_die_jitter()
+        s3 = run_suite_3_temporal_and_phase_bursts()
+        s4 = run_suite_4_false_alarm_and_mismatch()
+        s4c = run_suite_4c_end_to_end_syndrome_localization()
+        prev_elapsed = 0.0
 
     traj_s1 = sum(r["shots"] for r in s1["records"])
     traj_s2a = sum(r["decoders"]["blind"]["shots"] for r in s2a)
@@ -905,9 +1237,15 @@ def main() -> None:
     traj_s3b = sum(r["decoders"]["blind"]["shots"] for r in s3["z_biased_phase_tails"])
     traj_s4a = sum(r["shots"] for r in s4["quiet_false_alarm"])
     traj_s4b = s4["prior_mismatch_and_latency"]["shots"]
+    traj_s4c = (
+        s4c["z_disk_end_to_end"]["burst_shots"]
+        + s4c["z_disk_end_to_end"]["quiet_calibration_shots"]
+        + s4c["x_phase_end_to_end"]["burst_shots"]
+        + s4c["x_phase_end_to_end"]["quiet_calibration_shots"]
+    )
     total_traj = (
         traj_s1 + traj_s2a + traj_s2a_aniso + traj_s2b + traj_s2c
-        + traj_s3a + traj_s3b + traj_s4a + traj_s4b
+        + traj_s3a + traj_s3b + traj_s4a + traj_s4b + traj_s4c
     )
 
     dec_evals = (
@@ -920,17 +1258,19 @@ def main() -> None:
         + 6 * traj_s3b
         + sum(len(r["decoders"]) * r["shots"] for r in s4["quiet_false_alarm"])
         + len(s4["prior_mismatch_and_latency"]["decoders"]) * traj_s4b
+        + 5 * s4c["z_disk_end_to_end"]["burst_shots"] + s4c["z_disk_end_to_end"]["quiet_calibration_shots"]
+        + 5 * s4c["x_phase_end_to_end"]["burst_shots"] + s4c["x_phase_end_to_end"]["quiet_calibration_shots"]
     )
 
     payload = {
         "metadata": {
             "paper": "Paper A — Soft-Halo & Bayesian-Convolved Surface-Code Burst Decoding",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "stim_version": stim.__version__,
             "pymatching_version": pymatching.__version__,
             "paired_shots": True,
             "spatial_weight_quantization": "none_exact_6dec",
-            "elapsed_seconds": round(time.time() - t0, 2),
+            "elapsed_seconds": round(prev_elapsed + (time.time() - t0), 2),
             "trajectories_by_suite": {
                 "suite_1_baseline": traj_s1,
                 "suite_2a_center_sweep": traj_s2a,
@@ -941,6 +1281,7 @@ def main() -> None:
                 "suite_3b_z_phase_tails": traj_s3b,
                 "suite_4a_quiet_false_alarm": traj_s4a,
                 "suite_4b_prior_mismatch": traj_s4b,
+                "suite_4c_blind_end_to_end": traj_s4c,
                 "total_unique_circuit_trajectories": total_traj,
                 "total_decoder_evaluations": dec_evals,
             },
@@ -952,6 +1293,7 @@ def main() -> None:
         "suite_2c_random_die_jitter": s2c,
         "suite_3_temporal_and_phase": s3,
         "suite_4_false_alarm_and_mismatch": s4,
+        "suite_4c_end_to_end": s4c,
     }
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"\nDONE in {time.time() - t0:.1f}s! Unique trajectories: {total_traj:,} | Decoder evals: {dec_evals:,}", flush=True)

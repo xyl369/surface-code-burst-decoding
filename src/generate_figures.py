@@ -117,7 +117,7 @@ def plot_fig1(data: dict, out_dir: Path) -> None:
     ax.set_xticks(x)
     ax.set_xticklabels([f"$r_b$={r['r_b']:.1f}\n$d$={r['d']}" for r in pts], fontsize=7.6)
     ax.set_ylabel(r"Paired gain vs. Blind ($P_{\mathrm{blind}} / P_{\mathrm{dec}}$)")
-    ax.set_title(r"(b) Hard-Halo trap vs. soft and Bayesian recovery")
+    ax.set_title(r"(b) Paired gain across $(r_b, d)$ under $1\,a_q$ diagonal shift")
     ax.grid(True, axis="y", which="both", alpha=0.25)
     ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="upper right", fontsize=7.6)
 
@@ -250,7 +250,7 @@ def plot_fig4(data: dict, out_dir: Path) -> None:
         ("blind", "Burst-Blind MWPM", "--", "o"),
         ("hard_matched_p", r"Matched-Peak Hard Disk ($+1\,a_q$)", "--", "P"),
         ("soft_halo", r"Soft-Halo ($0.35\,p_{\mathrm{peak}}$)", "-", "^"),
-        ("bayes_conv", r"Bayesian-Convolved (tuning-free)", "-", "D"),
+        ("bayes_conv", r"Bayesian-Convolved (2D Gauss.)", "-", "D"),
         ("oracle", "Oracle-Exact", ":", "v"),
     ]:
         ys = [max(r["decoders"][key]["p_fail"], 1e-5) for r in sub]

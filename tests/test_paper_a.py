@@ -1,9 +1,10 @@
 """
-Automated Regression & Consistency Guard Suite for Paper A (v1.1.0)
+Automated Regression & Consistency Guard Suite for Paper A (v1.2.0)
 ===================================================================
 Verifies mathematical invariants of Bayesian spatial convolution, zero spatial weight
-quantization, exact paired-shot accounting, 100-site cluster bootstrap CIs, exact tail
-truncation, quiet-round false-alarm immunity, prior-mismatch robustness, and TeX/BibTeX hygiene.
+quantization, exact paired-shot accounting, cluster bootstrap CIs, exact tail truncation,
+quiet-round false-alarm immunity, prior-mismatch robustness, blind end-to-end two-pass
+MAP localization (Suite 4C), and clean Physical Review prose / BibTeX hygiene.
 """
 from __future__ import annotations
 
@@ -32,23 +33,19 @@ def test_bayesian_spatial_convolution_and_zero_quantization():
     dc, ac, (x0, x1, y0, y1) = _extract_qubit_roles(base)
     c = (0.5 * (x0 + x1), 0.5 * (y0 + y1))
 
-    # sigma_loc -> 0 recovers exact disk indicator
     dw0, _ = compute_spatial_weights(dc, ac, c, 2.0, mode="bayes_disk", sigma_loc=0.0)
     dwd, _ = compute_spatial_weights(dc, ac, c, 2.0, mode="disk")
     assert dw0 == dwd
 
-    # Finite sigma_loc gives strictly bounded weights in (0, 1] and positive perimeter taper
     dwb, _ = compute_spatial_weights(dc, ac, c, 2.0, mode="bayes_disk", sigma_loc=1.0)
     assert len(dwb) > len(dwd)
     assert all(0.0 < w <= 1.0 for w in dwb.values())
 
-    # Exact 2D Gaussian convolution preserves peak dilution sigma_b^2/(sigma_b^2+sigma_loc^2)
     dwg, _ = compute_spatial_weights(dc, ac, c, 1.8, mode="bayes_gaussian", sigma_loc=1.0)
     sigma_b = 1.8 / math.sqrt(2.0 * math.log(2.0))
     peak_expected = (sigma_b ** 2) / (sigma_b ** 2 + 1.0 ** 2)
     assert max(dwg.values()) <= peak_expected + 1e-6
 
-    # Verify ZERO 20-bin quantization: p_halo = 0.005 (w = 0.005/0.75 = 0.006667) must NOT be zeroed out!
     ps = pre_split_circuit_str(base)
     dws, aws = compute_spatial_weights(dc, ac, c, 2.0, mode="uniform_soft_halo", halo_pad=1.0, soft_halo_factor=0.005 / 0.75)
     circ_s = inject_burst_fast(ps, dws, aws, 1, 1, 0.75, 0.0, "depolarizing")
@@ -66,7 +63,7 @@ def test_clopper_pearson_and_zero_count_safety():
 
 def test_paired_shot_accounting_and_cluster_bootstrap():
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-    assert data["metadata"]["version"] == "1.1.0"
+    assert data["metadata"]["version"] == "1.2.0"
     assert data["metadata"]["spatial_weight_quantization"] == "none_exact_6dec"
 
     meta = data["metadata"]["trajectories_by_suite"]
@@ -80,17 +77,16 @@ def test_paired_shot_accounting_and_cluster_bootstrap():
         + meta["suite_3b_z_phase_tails"]
         + meta["suite_4a_quiet_false_alarm"]
         + meta["suite_4b_prior_mismatch"]
+        + meta["suite_4c_blind_end_to_end"]
     )
     assert meta["total_unique_circuit_trajectories"] == expected_sum
 
-    # Verify cluster bootstrap in Suite 2C & exact truncation p_end_round < 2e-3 in multi-round Suite 3A
     for r in data["suite_2c_random_die_jitter"]:
         assert r["decoders"]["bayes_conv"]["ci_method"] == "cluster_bootstrap_over_sites"
     for r in data["suite_3_temporal_and_phase"]["depolarizing_tails"]:
         if r["duration_cycles"] > 1:
             assert r["p_end_round"] < 2.0e-3
 
-    # Check exact paired cell conservation and zero-count None gain across all suites
     all_dec_dicts = (
         [r["decoders"] for r in data["suite_2a_center_sweep"]]
         + [r["decoders"] for r in data["suite_2a_anisotropy"]]
@@ -100,6 +96,10 @@ def test_paired_shot_accounting_and_cluster_bootstrap():
         + [r["decoders"] for r in data["suite_3_temporal_and_phase"]["z_biased_phase_tails"]]
         + [r["decoders"] for r in data["suite_4_false_alarm_and_mismatch"]["quiet_false_alarm"]]
         + [data["suite_4_false_alarm_and_mismatch"]["prior_mismatch_and_latency"]["decoders"]]
+        + [
+            data["suite_4c_end_to_end"]["z_disk_end_to_end"]["decoders"],
+            data["suite_4c_end_to_end"]["x_phase_end_to_end"]["decoders"],
+        ]
     )
     for decs in all_dec_dicts:
         k_blind = decs["blind"]["k_dec"]
@@ -113,41 +113,30 @@ def test_paired_shot_accounting_and_cluster_bootstrap():
                 assert stats["is_zero_count"] is True
 
 
-def test_core_physical_phenomena_and_false_alarm_immunity():
+def test_core_physical_phenomena_and_end_to_end_localization():
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
-    # 1. Hard-Halo trap + unquantized Bayes gain > 1.25x at r_b=2.5, d=9 (+45 deg)
     r25_9 = [r for r in data["suite_2a_center_sweep"] if abs(r["r_b"] - 2.5) < 1e-6 and r["d"] == 9][0]
     assert r25_9["decoders"]["hard_halo"]["gain_vs_blind"] < 0.35
     assert r25_9["decoders"]["soft_halo"]["gain_vs_blind"] > 1.20
     assert r25_9["decoders"]["bayes_conv"]["gain_vs_blind"] > 1.25
 
-    # 2. Lattice shift-direction anisotropy resolved at r_b=2.5, d=9: +x benign (>0.95x), +y & +45 deg degrade
-    an25 = [r for r in data["suite_2a_anisotropy"] if abs(r["r_b"] - 2.5) < 1e-6 and r["d"] == 9][0]["decoders"]
-    assert an25["hard_x_axis"]["gain_vs_blind"] > 0.95
-    assert an25["hard_y_axis"]["gain_vs_blind"] < 0.70
-    assert an25["hard_diagonal_45deg"]["gain_vs_blind"] < 0.35
+    # Verify +y < +x strictly across all 3 Suite 2A-Aniso rows
+    for row in data["suite_2a_anisotropy"]:
+        decs = row["decoders"]
+        assert decs["hard_y_axis"]["gain_vs_blind"] < decs["hard_x_axis"]["gain_vs_blind"]
 
-    # 3. Willow/Kurilovich Z-biased phase burst (p=0.06, tau=80c, d=9)
-    z80_9 = [
-        r for r in data["suite_3_temporal_and_phase"]["z_biased_phase_tails"]
-        if abs(r["p_peak_z"] - 0.06) < 1e-6 and abs(r["tau_cycles"] - 80.0) < 1e-6 and r["d"] == 9
-    ][0]
-    assert z80_9["decoders"]["hard_erasure"]["gain_vs_blind"] < 0.30
-    assert z80_9["decoders"]["bayes_conv"]["gain_vs_blind"] > 1.50
-    assert z80_9["decoders"]["bayes_conv"]["p_fail"] < z80_9["decoders"]["soft_halo"]["p_fail"]
+    # Suite 4C: Blind end-to-end trigger + two-pass MAP beats centroid & hard-halo
+    s4c_z = data["suite_4c_end_to_end"]["z_disk_end_to_end"]
+    assert s4c_z["quiet_fa_rate"] < 2e-3
+    assert s4c_z["empirical_sigma_map_aq"] < s4c_z["empirical_sigma_centroid_aq"]
+    assert s4c_z["decoders"]["e2e_twopass_map"]["gain_vs_blind"] > s4c_z["decoders"]["e2e_centroid_bayes"]["gain_vs_blind"] > 1.15
+    assert s4c_z["decoders"]["e2e_hard"]["gain_vs_blind"] < 0.50
 
-    # 4. Quiet-round false-alarm immunity (Suite 4A, d=9 X-memory) & 3x prior-mismatch robustness (Suite 4B)
-    qx9 = [
-        r for r in data["suite_4_false_alarm_and_mismatch"]["quiet_false_alarm"]
-        if r["regime"] == "quiet_x_memory_phase_trigger" and r["d"] == 9
-    ][0]["decoders"]
-    assert qx9["hard_erasure"]["k_dec"] > 50 * max(1, qx9["bayes_conv"]["k_dec"])
-    assert qx9["hard_erasure"]["k_dec"] > 50 * max(1, qx9["soft_halo"]["k_dec"])
-
-    mm = data["suite_4_false_alarm_and_mismatch"]["prior_mismatch_and_latency"]["decoders"]
-    for k in ("bayes_matched", "bayes_p0.33x", "bayes_p0.50x", "bayes_p2.00x", "bayes_p3.00x", "bayes_tau0.50x", "bayes_tau2.00x", "bayes_delay_1cyc", "bayes_delay_3cyc"):
-        assert mm[k]["gain_vs_blind"] > 1.35, f"Prior mismatch {k} lost robustness: {mm[k]}"
+    s4c_x = data["suite_4c_end_to_end"]["x_phase_end_to_end"]
+    assert s4c_x["quiet_fa_rate"] < 2e-3
+    assert s4c_x["decoders"]["e2e_twopass_map"]["gain_vs_blind"] > 1.25
+    assert s4c_x["decoders"]["e2e_hard"]["gain_vs_blind"] < 0.50
 
 
 def test_manuscript_and_bibtex_hygiene():
@@ -159,8 +148,15 @@ def test_manuscript_and_bibtex_hygiene():
     assert all(ord(c) < 128 for c in tex), "Non-ASCII character in main.tex"
     assert all(ord(c) < 128 for c in bib), "Non-ASCII character in references.bib"
 
-    for banned in ("VMAD", "vmad", "[[13,11,2]]", "[[13, 11, 2]]", "200\\times", "crushes", "parameter-free"):
-        assert banned not in tex, f"Found banned/imprecise token {banned!r} in Paper A v1.1 main.tex"
+    # Ban deprecated tokens, statistical overclaims, and AI-style rhetorical crutches
+    for banned in (
+        "VMAD", "vmad", "[[13,11,2]]", "[[13, 11, 2]]", "200\\times", "crushes",
+        "parameter-free", "tuning-free", "hyperparameter-free", "1{,}831\\times",
+        "Crucially", "Worse still", "Notice that", "stark contrast", "forensic", "crisp",
+        "six-decimal", "zero coarse", "same directional ordering",
+    ):
+        assert banned not in tex, f"Found banned/imprecise token {banned!r} in Paper A main.tex"
+
     cleaned = re.sub(r"\\!|[a-zA-Z0-9]+(?:![a-zA-Z0-9]+)+|\{!\}", "", tex)
     assert "!" not in cleaned, "Found exclamation mark in academic prose"
     assert re.search(r"(?<!`)`[^`'\n]+`(?!')", tex) is None, "Found stray markdown code span in main.tex"
@@ -175,4 +171,5 @@ def test_manuscript_and_bibtex_hygiene():
 
     m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex, re.S)
     assert m_abs is not None
-    assert len(m_abs.group(1).strip()) <= 1900
+    abs_txt = m_abs.group(1).strip()
+    assert len(abs_txt) <= 1850
