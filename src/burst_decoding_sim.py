@@ -1,32 +1,32 @@
 """
 Paired-Shot Stim + PyMatching Simulator for Spatiotemporally Correlated Error Bursts
-under Imperfect Localization in Rotated Surface Codes (Paper A, v1.0)
+under Imperfect Localization in Rotated Surface Codes (Paper A, v1.1.0)
 ====================================================================================
 
 Strict design principles (APS Phys. Rev. A / IEEE QCE referee standard):
-  1. STRICT PAIRED SHOTS: Every parameter point samples ONE batch of syndrome/observable
-     realizations from the true burst circuit and decodes those EXACT SAME shots across
-     all decoders simultaneously (Burst-Blind, Oracle-Exact, Hard-Erasure Halo,
-     Matched-Peak Hard Halo, Soft-Halo, and parameter-free Bayesian-Convolved MWPM),
-     giving exact Wilson 95% CIs, McNemar discordant counts, and paired bootstrap ratio CIs.
-  2. ZERO DIVIDE-BY-ZERO ARTIFACTS: Whenever a decoder observes k = 0 failures in N shots,
-     point gain is reported as None alongside exact 95% Clopper-Pearson upper bound
-     p_hi = 1 - 0.05^(1/N) and conservative lower bound on gain G_lo = p_blind_lo / p_hi.
-  3. FULL 2025-2026 FRONTIER BURST PHYSICS:
+  1. STRICT PAIRED SHOTS & CLUSTER BOOTSTRAP: Every parameter point samples ONE batch of
+     syndrome/observable realizations from the true circuit and decodes those EXACT SAME
+     shots across all candidate decoders simultaneously. Random-site sweeps (Suite 2C)
+     additionally compute 100-site cluster bootstrap confidence intervals to capture
+     spatial site-to-site variance across the rotated surface-code patch.
+  2. ZERO SPATIAL WEIGHT QUANTIZATION & ZERO DIVIDE-BY-ZERO: Qubit burst weights are
+     injected at full 6-decimal continuous precision (eliminating coarse bin rounding).
+     Whenever k = 0 failures occur in N shots, point gain is reported as None alongside
+     the exact one-sided 95% Clopper-Pearson upper bound p_hi = 1 - 0.05^(1/N).
+  3. FULL 2025-2026 FRONTIER BURST PHYSICS + FALSE-ALARM & MISMATCH ROBUSTNESS:
      - Suite 1: Baseline uncorrelated calibration (both Z-memory and X-memory).
-     - Suite 2A/2B/2C: Single-round maximal depolarizing bursts (p_core = 0.75) mapping
-       the exact Hard-Halo degradation trap (down to ~0.25x), U-shaped Soft-Halo LLR
-       optimality curve, and 2D random die impacts + Gaussian localization jitter.
-     - Suite 3A: Multi-round Ta/Al depolarizing quasiparticle tails (1.1-33 us, Li et al. 2025).
-     - Suite 3B: Post-gap-engineering Willow/Kurilovich-2026 localized (~21-30 qubit)
-       Z-biased phase bursts (rotated_memory_x, tau = 33-396 us reaching Willow's 400 us
-       time constant, p_peak = 0.04-0.09/cycle), demonstrating catastrophic ~0.13x
-       hard-erasure breakdown vs. parameter-free Bayesian-Convolved recovery (~85% of oracle).
-  4. PARAMETER-FREE BAYESIAN SPATIAL CONVOLUTION:
-     - Disk burst + N(0, sigma_loc^2 I): exact noncentral chi^2_2 CDF:
-         q_i = F_{chi'^2_2}(r_b^2 / sigma_loc^2 ; lambda = ||r_i - r_hat||^2 / sigma_loc^2)
-     - Gaussian burst (sigma_b) + N(0, sigma_loc^2 I): exact 2D Gaussian convolution:
-         w_i = [sigma_b^2 / (sigma_b^2 + sigma_loc^2)] exp(-||r_i - r_hat||^2 / (2*(sigma_b^2 + sigma_loc^2)))
+     - Suite 2A (+ Anisotropy): Single-round maximal depolarizing disks (p_core = 0.75)
+       under exact |delta_r| = 1.0 a_q shift (+45 deg diagonal vs. +x and +y lattice axes),
+       resolving rotated-surface-code boundary percolation anisotropy.
+     - Suite 2B: Continuous Soft-Halo LLR weight optimality sweep (U-curve).
+     - Suite 2C: 100 random 2D die impacts + isotropic Gaussian localization jitter.
+     - Suite 3A: Multi-round Ta/Al depolarizing tails (1.1-33 us, Li et al. 2025) with
+       exact truncation p_dep(t) < 2e-3.
+     - Suite 3B: Post-gap-engineering Willow/Kurilovich-2026 localized (~25-30 qubit)
+       Z-biased phase bursts (rotated_memory_x, tau = 33-396 us, p_peak = 0.04-0.09).
+     - Suite 4A & 4B: Quiet-round false-alarm immunity (answering Kim 2026, arXiv:2611.14583)
+       and robustness to 0.33x-3.0x prior amplitude/decay miscalibration & 1-3 cycle
+       onset detection latency.
 """
 from __future__ import annotations
 
@@ -125,8 +125,44 @@ def paired_gain_stats(
     }
 
 
+def cluster_paired_gain_stats(
+    site_blind_masks: List[np.ndarray],
+    site_dec_masks: List[np.ndarray],
+    n_boot: int = 4000,
+    seed: int = 24680,
+) -> Dict:
+    """
+    Site-level cluster bootstrap + exact shot-level discordance accounting for Suite 2C
+    (resamples M = len(site_blind_masks) 2D impact sites with replacement).
+    """
+    full_b = np.concatenate(site_blind_masks)
+    full_d = np.concatenate(site_dec_masks)
+    base = paired_gain_stats(full_b, full_d, n_boot=2000, seed=seed)
+    shot_ci = [base["gain_ci_lo"], base["gain_ci_hi"]]
+
+    m_sites = len(site_blind_masks)
+    kb_sites = np.array([int(np.sum(x)) for x in site_blind_masks], dtype=float)
+    kd_sites = np.array([int(np.sum(x)) for x in site_dec_masks], dtype=float)
+    k_b_tot = int(np.sum(kb_sites))
+    k_d_tot = int(np.sum(kd_sites))
+
+    if k_d_tot >= 5 and k_b_tot >= 5 and m_sites >= 10:
+        rng = np.random.default_rng(seed + 77)
+        idx = rng.integers(0, m_sites, size=(n_boot, m_sites))
+        kb_draw = np.sum(kb_sites[idx], axis=1)
+        kd_draw = np.sum(kd_sites[idx], axis=1)
+        valid = kd_draw > 0
+        if np.sum(valid) >= int(0.95 * n_boot):
+            ratios = kb_draw[valid] / kd_draw[valid]
+            base["gain_ci_lo"] = float(np.percentile(ratios, 2.5))
+            base["gain_ci_hi"] = float(np.percentile(ratios, 97.5))
+    base["shot_bootstrap_ci"] = shot_ci
+    base["ci_method"] = "cluster_bootstrap_over_sites"
+    return base
+
+
 # ---------------------------------------------------------------------------
-# Fast O(R) Circuit Construction & Spatiotemporal Burst Injection
+# Fast O(R) Circuit Construction & Exact-Weight Spatiotemporal Burst Injection
 # ---------------------------------------------------------------------------
 
 def _extract_qubit_roles(
@@ -237,14 +273,17 @@ def inject_burst_fast(
     noise_type: str = "depolarizing",
     z_bias_x_frac: float = 0.05,
 ) -> stim.Circuit:
-    """Fast O(R) string-assembled burst injection into pre-split Stim circuits."""
+    """
+    Fast O(R) string-assembled burst injection into pre-split Stim circuits at full
+    6-decimal spatial weight precision (ZERO coarse bin quantization).
+    """
     def _grp(wmap: Dict[int, float]) -> List[Tuple[float, str]]:
-        bins: Dict[int, List[int]] = {}
+        exact_groups: Dict[float, List[int]] = {}
         for q, w in wmap.items():
-            b = int(round(w * 20))
-            if b > 0:
-                bins.setdefault(b, []).append(q)
-        return [(b / 20.0, " ".join(str(q) for q in sorted(qs))) for b, qs in sorted(bins.items())]
+            wk = round(float(w), 6)
+            if wk >= 1e-4:
+                exact_groups.setdefault(wk, []).append(q)
+        return [(wk, " ".join(str(q) for q in sorted(qs))) for wk, qs in sorted(exact_groups.items())]
 
     dg = _grp(data_weights)
     ag = _grp(anc_weights)
@@ -261,24 +300,24 @@ def inject_burst_fast(
             anc_scale = (2.0 / 3.0) if noise_type == "depolarizing" else 0.35
             for w, qstr in ag:
                 p_m = min(0.4999, anc_scale * p_round * w)
-                if p_m > 1e-5:
+                if p_m > 1e-6:
                     parts.append(f"X_ERROR({p_m:.6f}) {qstr}")
             parts.append(mr)
             for w, qstr in dg:
                 if noise_type == "depolarizing":
                     p_d = min(0.7499, p_round * w)
-                    if p_d > 1e-5:
+                    if p_d > 1e-6:
                         parts.append(f"DEPOLARIZE1({p_d:.6f}) {qstr}")
                 else:
                     p_z = min(0.4999, p_round * w)
                     p_x = min(0.4999, z_bias_x_frac * p_round * w)
-                    if p_z > 1e-5:
+                    if p_z > 1e-6:
                         parts.append(f"Z_ERROR({p_z:.6f}) {qstr}")
-                    if p_x > 1e-5:
+                    if p_x > 1e-6:
                         parts.append(f"X_ERROR({p_x:.6f}) {qstr}")
             for w, qstr in ag:
                 p_m = min(0.4999, anc_scale * p_round * w)
-                if p_m > 1e-5:
+                if p_m > 1e-6:
                     parts.append(f"X_ERROR({p_m:.6f}) {qstr}")
         else:
             parts.append(mr)
@@ -387,14 +426,15 @@ def run_suite_1_baseline() -> Dict:
 
 
 # ---------------------------------------------------------------------------
-# Suite 2A: Single-Round Maximal Depolarizing Bursts (Center + 1 a_q Offset)
+# Suite 2A: Single-Round Maximal Depolarizing Bursts (Exact +45 deg 1.0 a_q + Anisotropy)
 # ---------------------------------------------------------------------------
 
-def run_suite_2a_center_sweep() -> List[Dict]:
-    print("[Suite 2A] Paired single-round spatial sweep (5 decoders, center + 1 a_q shift)...", flush=True)
+def run_suite_2a_center_sweep() -> Tuple[List[Dict], List[Dict]]:
+    print("[Suite 2A] Paired single-round spatial sweep (5 decoders, exact |dr|=1.0 a_q +45 deg)...", flush=True)
     p_phys = 1.0e-3
     p_core = 0.75
-    shift_stim = (1.4, 1.4)  # |delta_r| = 0.99 a_q
+    diag_step = math.sqrt(2.0)  # Stim units: hypot(sqrt(2), sqrt(2)) / 2 = 1.000000 a_q exact
+    shift_stim = (diag_step, diag_step)
     sigma_loc = 1.0
     rows = []
 
@@ -428,7 +468,9 @@ def run_suite_2a_center_sweep() -> List[Dict]:
             res = eval_paired_decoders(true_c, decs, shots=shots, seed=20000 + int(r_b * 100) * 100 + d)
             rows.append({
                 "r_b": r_b, "d": d, "rounds": d, "p_phys": p_phys, "p_core": p_core,
-                "shift_aq": math.hypot(shift_stim[0], shift_stim[1]) / 2.0,
+                "shift_direction": "diagonal_45deg",
+                "shift_vec_aq": [round(1.0 / math.sqrt(2.0), 6), round(1.0 / math.sqrt(2.0), 6)],
+                "shift_aq": 1.0,
                 "sigma_loc_aq": sigma_loc,
                 "n_hit_data": len(dw_t), "n_hit_anc": len(aw_t),
                 "decoders": res,
@@ -440,15 +482,54 @@ def run_suite_2a_center_sweep() -> List[Dict]:
                   f"soft={res['soft_halo']['k_dec']:5d} ({_fg(res['soft_halo'])}) | "
                   f"bayes={res['bayes_conv']['k_dec']:5d} ({_fg(res['bayes_conv'])}) | "
                   f"oracle={res['oracle']['k_dec']:5d} ({_fg(res['oracle'])})", flush=True)
-    return rows
+
+    print("[Suite 2A-Anisotropy] Lattice shift-direction comparison (+x vs +y vs +45 deg, |dr|=1.0 a_q)...", flush=True)
+    aniso_rows = []
+    directions = [
+        ("x_axis", (2.0, 0.0)),
+        ("y_axis", (0.0, 2.0)),
+        ("diagonal_45deg", (diag_step, diag_step)),
+    ]
+    for r_b, d in [(1.5, 7), (2.0, 9), (2.5, 9)]:
+        shots = 80_000
+        base = build_base_circuit(d, d, p_phys, basis="z")
+        ps = pre_split_circuit_str(base)
+        data_c, anc_c, (xmin, xmax, ymin, ymax) = _extract_qubit_roles(base)
+        c_true = (0.5 * (xmin + xmax), 0.5 * (ymin + ymax))
+        r0 = d // 2
+        dw_t, aw_t = compute_spatial_weights(data_c, anc_c, c_true, r_b, mode="disk")
+        true_c = inject_burst_fast(ps, dw_t, aw_t, r0, 1, p_core, 0.0, "depolarizing")
+        decs = {"blind": make_matcher(base), "oracle": make_matcher(true_c)}
+        dir_meta = {}
+        for dname, (sx, sy) in directions:
+            c_est = (c_true[0] + sx, c_true[1] + sy)
+            dw_h, aw_h = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="hard_halo", halo_pad=1.0)
+            dw_s, aw_s = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="uniform_soft_halo", halo_pad=1.0, soft_halo_factor=0.12)
+            dw_b, aw_b = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="bayes_disk", sigma_loc=1.0)
+            decs[f"hard_{dname}"] = make_matcher(inject_burst_fast(ps, dw_h, aw_h, r0, 1, p_core, 0.0, "depolarizing"))
+            decs[f"soft_{dname}"] = make_matcher(inject_burst_fast(ps, dw_s, aw_s, r0, 1, p_core, 0.0, "depolarizing"))
+            decs[f"bayes_{dname}"] = make_matcher(inject_burst_fast(ps, dw_b, aw_b, r0, 1, p_core, 0.0, "depolarizing"))
+            dir_meta[dname] = {"n_halo_data": len(dw_h), "n_halo_anc": len(aw_h)}
+        res = eval_paired_decoders(true_c, decs, shots=shots, seed=28000 + int(r_b * 10) * 100 + d)
+        aniso_rows.append({
+            "r_b": r_b, "d": d, "shots": shots, "shift_aq": 1.0,
+            "direction_halo_footprints": dir_meta, "decoders": res,
+        })
+        print(f"  Aniso r_b={r_b:.1f}, d={d}: blind={res['blind']['k_dec']} | "
+              f"hard(+x)={res['hard_x_axis']['k_dec']} ({res['hard_x_axis']['gain_vs_blind']:.2f}x), "
+              f"hard(+y)={res['hard_y_axis']['k_dec']} ({res['hard_y_axis']['gain_vs_blind']:.2f}x), "
+              f"hard(+45)={res['hard_diagonal_45deg']['k_dec']} ({res['hard_diagonal_45deg']['gain_vs_blind']:.2f}x) | "
+              f"bayes(+x/+y/+45)={res['bayes_x_axis']['gain_vs_blind']:.2f}x/"
+              f"{res['bayes_y_axis']['gain_vs_blind']:.2f}x/{res['bayes_diagonal_45deg']['gain_vs_blind']:.2f}x", flush=True)
+    return rows, aniso_rows
 
 
 # ---------------------------------------------------------------------------
-# Suite 2B: Soft-Halo LLR Weight Optimality Sweep (U-Curve)
+# Suite 2B: Soft-Halo LLR Weight Optimality Sweep (Exact Continuous Weights)
 # ---------------------------------------------------------------------------
 
 def run_suite_2b_soft_halo_sweep() -> List[Dict]:
-    print("[Suite 2B] Soft-Halo prior weight p_halo optimality sweep...", flush=True)
+    print("[Suite 2B] Soft-Halo prior weight p_halo optimality sweep (unquantized)...", flush=True)
     p_phys = 1.0e-3
     p_core = 0.75
     p_dep_grid = [0.005, 0.015, 0.03, 0.06, 0.10, 0.15, 0.25, 0.40, 0.55, 0.75]
@@ -465,7 +546,7 @@ def run_suite_2b_soft_halo_sweep() -> List[Dict]:
         ps = pre_split_circuit_str(base)
         data_c, anc_c, (xmin, xmax, ymin, ymax) = _extract_qubit_roles(base)
         c_true = (0.5 * (xmin + xmax), 0.5 * (ymin + ymax))
-        step = shift_aq * 2.0 / math.sqrt(2.0)
+        step = shift_aq * math.sqrt(2.0)  # Exact |dr| = shift_aq along +45 deg
         c_est = (c_true[0] + step, c_true[1] + step)
         r0 = d // 2
 
@@ -489,11 +570,11 @@ def run_suite_2b_soft_halo_sweep() -> List[Dict]:
 
 
 # ---------------------------------------------------------------------------
-# Suite 2C: Random 2D Die Impacts + Isotropic Gaussian Localization Jitter
+# Suite 2C: Random 2D Die Impacts + Isotropic Gaussian Jitter (100-Site Cluster Bootstrap)
 # ---------------------------------------------------------------------------
 
 def run_suite_2c_random_die_jitter() -> List[Dict]:
-    print("[Suite 2C] Random 2D die impacts + isotropic Gaussian localization jitter...", flush=True)
+    print("[Suite 2C] Random 2D die impacts + isotropic Gaussian jitter (100-site cluster bootstrap)...", flush=True)
     p_phys = 1.0e-3
     p_core = 0.75
     n_sites = 100
@@ -541,16 +622,21 @@ def run_suite_2c_random_die_jitter() -> List[Dict]:
                     for k, m in decs.items():
                         agg_masks[k].append(m.decode_batch(dets)[:, 0] != obs_f)
 
-                full_masks = {k: np.concatenate(v) for k, v in agg_masks.items()}
-                blind_m = full_masks["blind"]
-                n_tot = len(blind_m)
-                k_b = int(np.sum(blind_m))
+                full_b = np.concatenate(agg_masks["blind"])
+                n_tot = len(full_b)
+                k_b = int(np.sum(full_b))
                 p_b, p_b_lo, p_b_hi = wilson_ci(k_b, n_tot)
                 dec_summary = {
-                    "blind": {"shots": n_tot, "k_dec": k_b, "p_fail": p_b, "p_fail_lo": p_b_lo, "p_fail_hi": p_b_hi, "gain_vs_blind": 1.0, "gain_ci_lo": 1.0, "gain_ci_hi": 1.0}
+                    "blind": {
+                        "shots": n_tot, "k_dec": k_b, "p_fail": p_b,
+                        "p_fail_lo": p_b_lo, "p_fail_hi": p_b_hi,
+                        "gain_vs_blind": 1.0, "gain_ci_lo": 1.0, "gain_ci_hi": 1.0,
+                    }
                 }
                 for k in ("oracle", "hard_halo", "soft_halo", "bayes_conv"):
-                    dec_summary[k] = paired_gain_stats(blind_m, full_masks[k], seed=45000 + d)
+                    dec_summary[k] = cluster_paired_gain_stats(
+                        agg_masks["blind"], agg_masks[k], seed=45000 + d * 10 + int(sigma_loc * 10)
+                    )
                 rows.append({
                     "r_b": r_b, "d": d, "sigma_loc_aq": sigma_loc,
                     "n_sites": n_sites, "shots_per_site": shots_per_site, "total_shots": n_tot,
@@ -570,16 +656,18 @@ def run_suite_2c_random_die_jitter() -> List[Dict]:
 
 def run_suite_3_temporal_and_phase_bursts() -> Dict:
     p_phys = 1.0e-3
-    shift_stim = (1.4, 1.4)  # |delta_r| = 0.99 a_q
+    diag_step = math.sqrt(2.0)  # Exact |dr| = 1.000000 a_q along +45 deg
+    shift_stim = (diag_step, diag_step)
     sigma_loc = 1.0
 
-    print("[Suite 3A] Depolarizing Ta/Al multi-round QP tails (Li et al. 2025, memory_z)...", flush=True)
+    print("[Suite 3A] Depolarizing Ta/Al multi-round QP tails (exact p_dep < 2e-3 truncation)...", flush=True)
     depol_rows = []
-    for tau_c, dur in [(1.0, 1), (5.0, 12), (18.0, 35), (30.0, 50)]:
+    # Exact truncation: tau=1c is 1-round delta reference; tau in {5, 18, 30}c truncated where 0.5*exp(-(dur-1)/tau) < 2e-3
+    for tau_c, dur in [(1.0, 1), (5.0, 29), (18.0, 101), (30.0, 167)]:
         for d in [5, 7, 9, 11]:
-            rounds = max(2 * d + 4, dur + 6)
+            rounds = max(2 * d + 4, dur + 8)
             r0 = 3
-            shots = 40_000
+            shots = 40_000 if dur <= 105 else 30_000
             r_b = 1.5
             p_peak = 0.50
             base = build_base_circuit(d, rounds, p_phys, basis="z")
@@ -589,33 +677,34 @@ def run_suite_3_temporal_and_phase_bursts() -> Dict:
             c_est = (c_true[0] + shift_stim[0], c_true[1] + shift_stim[1])
 
             dw_t, aw_t = compute_spatial_weights(data_c, anc_c, c_true, r_b, mode="disk")
-            true_c = inject_burst_fast(ps, dw_t, aw_t, r0, dur, p_peak, tau_c, "depolarizing")
+            true_c = inject_burst_fast(ps, dw_t, aw_t, r0, dur, p_peak, tau_c if dur > 1 else 0.0, "depolarizing")
             dw_h, aw_h = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="hard_halo", halo_pad=1.0)
             dw_s, aw_s = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="uniform_soft_halo", halo_pad=1.0, soft_halo_factor=0.18)
             dw_b, aw_b = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="bayes_disk", sigma_loc=sigma_loc)
 
+            tau_use = tau_c if dur > 1 else 0.0
             decs = {
                 "blind": make_matcher(base),
                 "oracle": make_matcher(true_c),
-                "hard_halo": make_matcher(inject_burst_fast(ps, dw_h, aw_h, r0, dur, p_peak, tau_c, "depolarizing")),
-                "soft_halo": make_matcher(inject_burst_fast(ps, dw_s, aw_s, r0, dur, p_peak, tau_c, "depolarizing")),
-                "bayes_conv": make_matcher(inject_burst_fast(ps, dw_b, aw_b, r0, dur, p_peak, tau_c, "depolarizing")),
+                "hard_halo": make_matcher(inject_burst_fast(ps, dw_h, aw_h, r0, dur, p_peak, tau_use, "depolarizing")),
+                "soft_halo": make_matcher(inject_burst_fast(ps, dw_s, aw_s, r0, dur, p_peak, tau_use, "depolarizing")),
+                "bayes_conv": make_matcher(inject_burst_fast(ps, dw_b, aw_b, r0, dur, p_peak, tau_use, "depolarizing")),
             }
             res = eval_paired_decoders(true_c, decs, shots=shots, seed=50000 + int(tau_c) * 100 + d)
+            p_end = p_peak * (1.0 if dur == 1 else math.exp(-(dur - 1) / tau_c))
             depol_rows.append({
                 "noise_type": "depolarizing", "basis": "z", "r_b": r_b, "p_peak": p_peak,
                 "tau_cycles": tau_c, "tau_us": round(tau_c * 1.1, 1), "duration_cycles": dur,
+                "p_end_round": round(p_end, 6),
                 "d": d, "rounds": rounds, "n_hit_data": len(dw_t), "n_hit_anc": len(aw_t),
                 "decoders": res,
             })
-            print(f"  [Depol] tau={tau_c:4.1f}c ({tau_c*1.1:4.1f}us) d={d:2d}: "
+            print(f"  [Depol] tau={tau_c:4.1f}c ({tau_c*1.1:4.1f}us, dur={dur:3d}) d={d:2d}: "
                   f"blind={res['blind']['k_dec']:4d}, hard={res['hard_halo']['k_dec']:4d}, "
                   f"soft={res['soft_halo']['k_dec']:4d}, bayes={res['bayes_conv']['k_dec']:4d}, oracle={res['oracle']['k_dec']:4d}", flush=True)
 
-    print("[Suite 3B] Willow/Kurilovich-2026 Z-biased long-tail phase bursts (memory_x, up to 400 us)...", flush=True)
+    print("[Suite 3B] Willow/Kurilovich-2026 Z-biased long-tail phase bursts (memory_x, up to 396 us)...", flush=True)
     phase_rows = []
-    # r_b=1.8 a_q Gaussian hits ~21-25 FWHM qubits (~30-35 qubits within 1.5 sigma) -> matches Willow ~30 qubits!
-    # tau = 30c (33 us), 80c (88 us), 180c (198 us), 360c (396 us ~ Willow 400 us!)
     phase_configs = [
         # (p_peak, tau_c, dur, d_list, shots)
         (0.06, 30.0, 50, [7, 9, 11], 25_000),
@@ -673,58 +762,196 @@ def run_suite_3_temporal_and_phase_bursts() -> Dict:
     return {"depolarizing_tails": depol_rows, "z_biased_phase_tails": phase_rows}
 
 
+# ---------------------------------------------------------------------------
+# Suite 4: Quiet-Round False-Alarm Immunity & Prior-Mismatch / Latency Robustness
+# ---------------------------------------------------------------------------
+
+def run_suite_4_false_alarm_and_mismatch() -> Dict:
+    p_phys = 1.0e-3
+    diag_step = math.sqrt(2.0)
+
+    print("[Suite 4A] Quiet-round false-alarm immunity (no physical burst, Kim 2026 criterion)...", flush=True)
+    fa_rows = []
+    # 1. Quiet Z-memory under false single-round r_b = 2.5 a_q disk trigger
+    for d, shots in [(7, 150_000), (9, 200_000), (11, 150_000)]:
+        base = build_base_circuit(d, d, p_phys, basis="z")
+        ps = pre_split_circuit_str(base)
+        data_c, anc_c, (xmin, xmax, ymin, ymax) = _extract_qubit_roles(base)
+        c_est = (0.5 * (xmin + xmax) + diag_step, 0.5 * (ymin + ymax) + diag_step)
+        r0 = d // 2
+        dw_h, aw_h = compute_spatial_weights(data_c, anc_c, c_est, 2.5, mode="hard_halo", halo_pad=1.0)
+        dw_s, aw_s = compute_spatial_weights(data_c, anc_c, c_est, 2.5, mode="uniform_soft_halo", halo_pad=1.0, soft_halo_factor=0.12)
+        dw_b, aw_b = compute_spatial_weights(data_c, anc_c, c_est, 2.5, mode="bayes_disk", sigma_loc=1.0)
+        decs = {
+            "blind": make_matcher(base),
+            "hard_halo": make_matcher(inject_burst_fast(ps, dw_h, aw_h, r0, 1, 0.75, 0.0, "depolarizing")),
+            "soft_halo": make_matcher(inject_burst_fast(ps, dw_s, aw_s, r0, 1, 0.75, 0.0, "depolarizing")),
+            "bayes_conv": make_matcher(inject_burst_fast(ps, dw_b, aw_b, r0, 1, 0.75, 0.0, "depolarizing")),
+        }
+        res = eval_paired_decoders(base, decs, shots=shots, seed=71000 + d)
+        fa_rows.append({
+            "regime": "quiet_z_memory_disk_trigger", "basis": "z", "d": d, "rounds": d,
+            "r_b_assumed": 2.5, "p_assumed": 0.75, "shots": shots, "decoders": res,
+        })
+        print(f"  [Quiet-Z] d={d:2d} ({shots:,} shots): blind={res['blind']['k_dec']:3d}, "
+              f"hard={res['hard_halo']['k_dec']:5d}, bayes_disk={res['bayes_conv']['k_dec']:4d}, "
+              f"soft={res['soft_halo']['k_dec']:3d}", flush=True)
+
+    # 2. Quiet X-memory under false Willow/Kurilovich 88 us Z-phase burst trigger (dur=120, R=128)
+    for d, shots in [(7, 40_000), (9, 50_000), (11, 40_000)]:
+        dur = 120
+        rounds = dur + 8
+        r0 = 4
+        r_b = 1.8
+        p_assumed = 0.06
+        tau_c = 80.0
+        base = build_base_circuit(d, rounds, p_phys, basis="x")
+        ps = pre_split_circuit_str(base)
+        data_c, anc_c, (xmin, xmax, ymin, ymax) = _extract_qubit_roles(base)
+        c_est = (0.5 * (xmin + xmax) + diag_step, 0.5 * (ymin + ymax) + diag_step)
+        dw_h, aw_h = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="hard_halo", halo_pad=1.0)
+        dw_s, aw_s = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="uniform_soft_halo", halo_pad=1.0, soft_halo_factor=0.35)
+        dw_b, aw_b = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="bayes_gaussian", sigma_loc=1.0)
+        decs = {
+            "blind": make_matcher(base),
+            "hard_erasure": make_matcher(inject_burst_fast(ps, dw_h, aw_h, r0, dur, 0.48, tau_c, "z_biased_phase", 0.05)),
+            "hard_matched_p": make_matcher(inject_burst_fast(ps, dw_h, aw_h, r0, dur, p_assumed, tau_c, "z_biased_phase", 0.05)),
+            "soft_halo": make_matcher(inject_burst_fast(ps, dw_s, aw_s, r0, dur, p_assumed, tau_c, "z_biased_phase", 0.05)),
+            "bayes_conv": make_matcher(inject_burst_fast(ps, dw_b, aw_b, r0, dur, p_assumed, tau_c, "z_biased_phase", 0.05)),
+        }
+        res = eval_paired_decoders(base, decs, shots=shots, seed=72000 + d)
+        fa_rows.append({
+            "regime": "quiet_x_memory_phase_trigger", "basis": "x", "d": d, "rounds": rounds,
+            "r_b_assumed": r_b, "p_assumed": p_assumed, "tau_cycles": tau_c, "shots": shots, "decoders": res,
+        })
+        print(f"  [Quiet-X] d={d:2d} ({shots:,} shots, R={rounds}): blind={res['blind']['k_dec']:3d}, "
+              f"hard_er={res['hard_erasure']['k_dec']:5d}, matched_p={res['hard_matched_p']['k_dec']:3d}, "
+              f"soft={res['soft_halo']['k_dec']:3d}, bayes={res['bayes_conv']['k_dec']:3d}", flush=True)
+
+    print("[Suite 4B] Prior amplitude/tau miscalibration & onset detection latency robustness...", flush=True)
+    d = 9
+    p_true = 0.06
+    tau_true = 80.0
+    dur_true = 120
+    rounds = 136
+    r0_true = 4
+    r_b = 1.8
+    shots_mm = 30_000
+    base = build_base_circuit(d, rounds, p_phys, basis="x")
+    ps = pre_split_circuit_str(base)
+    data_c, anc_c, (xmin, xmax, ymin, ymax) = _extract_qubit_roles(base)
+    c_true = (0.5 * (xmin + xmax), 0.5 * (ymin + ymax))
+    c_est = (c_true[0] + diag_step, c_true[1] + diag_step)
+    dw_t, aw_t = compute_spatial_weights(data_c, anc_c, c_true, r_b, mode="gaussian")
+    true_c = inject_burst_fast(ps, dw_t, aw_t, r0_true, dur_true, p_true, tau_true, "z_biased_phase", 0.05)
+
+    dw_h, aw_h = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="hard_halo", halo_pad=1.0)
+    dw_b, aw_b = compute_spatial_weights(data_c, anc_c, c_est, r_b, mode="bayes_gaussian", sigma_loc=1.0)
+
+    mm_specs = [
+        ("bayes_matched", 0.06, 80.0, 0),
+        ("bayes_p0.33x", 0.02, 80.0, 0),
+        ("bayes_p0.50x", 0.03, 80.0, 0),
+        ("bayes_p2.00x", 0.12, 80.0, 0),
+        ("bayes_p3.00x", 0.18, 80.0, 0),
+        ("bayes_tau0.50x", 0.06, 40.0, 0),
+        ("bayes_tau2.00x", 0.06, 160.0, 0),
+        ("bayes_delay_1cyc", 0.06, 80.0, 1),
+        ("bayes_delay_3cyc", 0.06, 80.0, 3),
+    ]
+    decs_mm = {
+        "blind": make_matcher(base),
+        "oracle": make_matcher(true_c),
+        "hard_erasure": make_matcher(inject_burst_fast(ps, dw_h, aw_h, r0_true, dur_true, 0.48, tau_true, "z_biased_phase", 0.05)),
+    }
+    for key, p_hat, tau_hat, dt0 in mm_specs:
+        decs_mm[key] = make_matcher(
+            inject_burst_fast(ps, dw_b, aw_b, r0_true + dt0, dur_true, p_hat, tau_hat, "z_biased_phase", 0.05)
+        )
+    res_mm = eval_paired_decoders(true_c, decs_mm, shots=shots_mm, seed=75009)
+    for key, p_hat, tau_hat, dt0 in mm_specs:
+        rec = res_mm[key]
+        print(f"  [Mismatch] {key:18s} (p_hat={p_hat:.2f}, tau_hat={tau_hat:5.1f}c, dt0=+{dt0}c): "
+              f"k={rec['k_dec']:4d} | gain={rec['gain_vs_blind']:.2f}x [{rec['gain_ci_lo']:.2f}, {rec['gain_ci_hi']:.2f}]", flush=True)
+
+    return {
+        "quiet_false_alarm": fa_rows,
+        "prior_mismatch_and_latency": {
+            "d": d, "rounds": rounds, "p_true": p_true, "tau_true_cycles": tau_true,
+            "shots": shots_mm, "specs": [{"key": k, "p_hat": p, "tau_hat": t, "delay_cycles": dt} for k, p, t, dt in mm_specs],
+            "decoders": res_mm,
+        },
+    }
+
+
 def main() -> None:
     t0 = time.time()
     out_path = Path(__file__).resolve().parent.parent / "data" / "paper_a_burst_results.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     s1 = run_suite_1_baseline()
-    s2a = run_suite_2a_center_sweep()
+    s2a, s2a_aniso = run_suite_2a_center_sweep()
     s2b = run_suite_2b_soft_halo_sweep()
     s2c = run_suite_2c_random_die_jitter()
     s3 = run_suite_3_temporal_and_phase_bursts()
+    s4 = run_suite_4_false_alarm_and_mismatch()
 
     traj_s1 = sum(r["shots"] for r in s1["records"])
     traj_s2a = sum(r["decoders"]["blind"]["shots"] for r in s2a)
+    traj_s2a_aniso = sum(r["shots"] for r in s2a_aniso)
     traj_s2b = sum(r["shots"] for r in s2b)
     traj_s2c = sum(r["total_shots"] for r in s2c)
     traj_s3a = sum(r["decoders"]["blind"]["shots"] for r in s3["depolarizing_tails"])
     traj_s3b = sum(r["decoders"]["blind"]["shots"] for r in s3["z_biased_phase_tails"])
-    total_traj = traj_s1 + traj_s2a + traj_s2b + traj_s2c + traj_s3a + traj_s3b
+    traj_s4a = sum(r["shots"] for r in s4["quiet_false_alarm"])
+    traj_s4b = s4["prior_mismatch_and_latency"]["shots"]
+    total_traj = (
+        traj_s1 + traj_s2a + traj_s2a_aniso + traj_s2b + traj_s2c
+        + traj_s3a + traj_s3b + traj_s4a + traj_s4b
+    )
 
     dec_evals = (
         traj_s1
         + 5 * traj_s2a
+        + sum(len(r["decoders"]) * r["shots"] for r in s2a_aniso)
         + sum(len(r["decoders"]) * r["shots"] for r in s2b)
         + 5 * traj_s2c
         + 5 * traj_s3a
         + 6 * traj_s3b
+        + sum(len(r["decoders"]) * r["shots"] for r in s4["quiet_false_alarm"])
+        + len(s4["prior_mismatch_and_latency"]["decoders"]) * traj_s4b
     )
 
     payload = {
         "metadata": {
             "paper": "Paper A — Soft-Halo & Bayesian-Convolved Surface-Code Burst Decoding",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "stim_version": stim.__version__,
             "pymatching_version": pymatching.__version__,
             "paired_shots": True,
+            "spatial_weight_quantization": "none_exact_6dec",
             "elapsed_seconds": round(time.time() - t0, 2),
             "trajectories_by_suite": {
                 "suite_1_baseline": traj_s1,
                 "suite_2a_center_sweep": traj_s2a,
+                "suite_2a_anisotropy": traj_s2a_aniso,
                 "suite_2b_soft_halo_sweep": traj_s2b,
                 "suite_2c_random_die_jitter": traj_s2c,
                 "suite_3a_depol_tails": traj_s3a,
                 "suite_3b_z_phase_tails": traj_s3b,
+                "suite_4a_quiet_false_alarm": traj_s4a,
+                "suite_4b_prior_mismatch": traj_s4b,
                 "total_unique_circuit_trajectories": total_traj,
                 "total_decoder_evaluations": dec_evals,
             },
         },
         "suite_1_baseline": s1,
         "suite_2a_center_sweep": s2a,
+        "suite_2a_anisotropy": s2a_aniso,
         "suite_2b_soft_halo_sweep": s2b,
         "suite_2c_random_die_jitter": s2c,
         "suite_3_temporal_and_phase": s3,
+        "suite_4_false_alarm_and_mismatch": s4,
     }
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"\nDONE in {time.time() - t0:.1f}s! Unique trajectories: {total_traj:,} | Decoder evals: {dec_evals:,}", flush=True)

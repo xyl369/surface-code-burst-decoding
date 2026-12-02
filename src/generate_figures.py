@@ -1,12 +1,13 @@
 """
-Publication-Grade APS Vector Figure Generator for Paper A (v1.0)
-================================================================
-Reads `data/paper_a_burst_results.json` and deterministically produces 4 publication-grade
+Publication-Grade APS Vector Figure Generator for Paper A (v1.1.0)
+==================================================================
+Reads `data/paper_a_burst_results.json` and deterministically produces 5 publication-grade
 vector PDF + 300-DPI PNG figures in `figures/`:
   1. fig1_hard_halo_trap_vs_bayes.{pdf,png}
   2. fig2_soft_halo_llr_ucurve.{pdf,png}
   3. fig3_depolarizing_qp_tails.{pdf,png}
   4. fig4_kurilovich_willow_phase_bursts.{pdf,png}
+  5. fig5_false_alarm_and_mismatch.{pdf,png}
 """
 from __future__ import annotations
 
@@ -55,7 +56,7 @@ def plot_fig1(data: dict, out_dir: Path) -> None:
     rows = data["suite_2a_center_sweep"]
     fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.1))
 
-    # Panel (a): Logical failure rate vs d at r_b = 2.5 a_q (canonical hard-halo trap)
+    # Panel (a): Logical failure rate vs d at r_b = 2.5 a_q (+45 deg 1.0 a_q shift)
     ax = axes[0]
     sub = [r for r in rows if abs(r["r_b"] - 2.5) < 1e-6 and r["d"] <= 13]
     for key, label, ls, mk in [
@@ -69,7 +70,6 @@ def plot_fig1(data: dict, out_dir: Path) -> None:
         for r in sub:
             rec = r["decoders"][key]
             if rec["is_zero_count"]:
-                # Plot 95% Clopper-Pearson upper bound as open downward triangle
                 ax.plot(r["d"], rec["p_fail_hi"], marker="v", markersize=6.5,
                         markerfacecolor="none", markeredgecolor=COLORS[key], linestyle="none")
                 ax.annotate("95% UB", xy=(r["d"], rec["p_fail_hi"]),
@@ -86,7 +86,7 @@ def plot_fig1(data: dict, out_dir: Path) -> None:
     ax.set_ylim(5e-6, 1.1)
     ax.set_xlabel(r"Surface-code distance $d$")
     ax.set_ylabel(r"Conditional burst failure $P_{\mathrm{fail}\mid\mathrm{burst}}$")
-    ax.set_title(r"(a) Spatial burst ($r_b=2.5\,a_q$, $|\delta\mathbf{r}|=1\,a_q$)")
+    ax.set_title(r"(a) Spatial burst ($r_b=2.5\,a_q$, $|\delta\mathbf{r}|=1\,a_q$ at $+45^\circ$)")
     ax.set_xticks([r["d"] for r in sub])
     ax.grid(True, which="both", alpha=0.25)
     ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="lower left")
@@ -128,7 +128,7 @@ def plot_fig1(data: dict, out_dir: Path) -> None:
 def plot_fig2(data: dict, out_dir: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.1))
 
-    # Panel (a): U-shaped Soft-Halo optimality curve across p_halo
+    # Panel (a): Unquantized continuous Soft-Halo optimality curve across p_halo
     ax = axes[0]
     palette = ["#1f77b4", "#d62728", "#2ca02c", "#9467bd"]
     nice_labels = [
@@ -151,11 +151,11 @@ def plot_fig2(data: dict, out_dir: Path) -> None:
     ax.set_yscale("log")
     ax.set_xlabel(r"Uniform halo depolarizing prior $p_{\mathrm{halo}}$ (hard erasure $=0.75$)")
     ax.set_ylabel(r"Paired gain vs. Burst-Blind ($G$)")
-    ax.set_title(r"(a) Soft-Halo LLR optimality (dotted: Bayes)")
+    ax.set_title(r"(a) Continuous Soft-Halo LLR optimality (dotted: Bayes)")
     ax.grid(True, which="both", alpha=0.25)
     ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="lower left", fontsize=7.4)
 
-    # Panel (b): 2D Stochastic random die impacts + isotropic Gaussian localization jitter (r_b=3.0)
+    # Panel (b): 2D Stochastic random die impacts + isotropic Gaussian localization jitter (cluster bootstrap CIs)
     ax = axes[1]
     s2c = [r for r in data["suite_2c_random_die_jitter"] if abs(r["r_b"] - 3.0) < 1e-6 and r["d"] == 9]
     sigs = [r["sigma_loc_aq"] for r in s2c]
@@ -174,7 +174,7 @@ def plot_fig2(data: dict, out_dir: Path) -> None:
     ax.set_ylim(0.11, 22.0)
     ax.set_xticks(sigs)
     ax.set_xlabel(r"Localization uncertainty $\sigma_{\mathrm{loc}}$ [$a_q$]")
-    ax.set_ylabel(r"Paired gain vs. Blind (100 random sites, $d=9$)")
+    ax.set_ylabel(r"Paired gain vs. Blind (100-site cluster CI, $d=9$)")
     ax.set_title(r"(b) Random 2D die hits ($r_b=3.0\,a_q$, $60\mathrm{k}$ shots/pt)")
     ax.grid(True, which="both", alpha=0.25)
     ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="lower left", fontsize=7.5)
@@ -210,7 +210,7 @@ def plot_fig3(data: dict, out_dir: Path) -> None:
     ax.grid(True, which="both", alpha=0.25)
     ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="upper left", fontsize=7.6)
 
-    # Panel (b): Scaling with d at measured Li et al. (2025) 20-33 us tail (tau=30 cycles = 33 us)
+    # Panel (b): Scaling with d at measured Li et al. (2025) 33 us tail (tau=30 cycles, dur=167)
     ax = axes[1]
     sub2 = [r for r in rows if abs(r["tau_cycles"] - 30.0) < 1e-6]
     ds = [r["d"] for r in sub2]
@@ -250,7 +250,7 @@ def plot_fig4(data: dict, out_dir: Path) -> None:
         ("blind", "Burst-Blind MWPM", "--", "o"),
         ("hard_matched_p", r"Matched-Peak Hard Disk ($+1\,a_q$)", "--", "P"),
         ("soft_halo", r"Soft-Halo ($0.35\,p_{\mathrm{peak}}$)", "-", "^"),
-        ("bayes_conv", r"Bayesian-Convolved (parameter-free)", "-", "D"),
+        ("bayes_conv", r"Bayesian-Convolved (tuning-free)", "-", "D"),
         ("oracle", "Oracle-Exact", ":", "v"),
     ]:
         ys = [max(r["decoders"][key]["p_fail"], 1e-5) for r in sub]
@@ -261,7 +261,7 @@ def plot_fig4(data: dict, out_dir: Path) -> None:
     ax.set_yscale("log")
     ax.set_xlabel(r"Phase-burst decay constant $\tau_\phi$ [$\mu\mathrm{s}$] (Willow $\approx 400\,\mu\mathrm{s}$)")
     ax.set_ylabel(r"Conditional $X$-memory failure $P_{\mathrm{fail}\mid\mathrm{burst}}$ ($d=9$)")
-    ax.set_title("(a) Gap-engineered $Z$-phase tails ($p_{\\mathrm{peak}}=0.06$, ~25–30 qubits)")
+    ax.set_title("(a) Gap-engineered $Z$-phase tails ($p_{\\mathrm{peak}}=0.06$, ~25-30 qubits)")
     ax.grid(True, which="both", alpha=0.25)
     ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="lower right", fontsize=7.2)
 
@@ -277,11 +277,24 @@ def plot_fig4(data: dict, out_dir: Path) -> None:
         ("bayes_conv", "Bayesian-Convolved", "-", "D"),
         ("oracle", "Oracle-Exact", ":", "v"),
     ]:
-        ys = [max(r["decoders"][key]["p_fail"], 5e-5) for r in sub2]
-        lo = [max(0.0, r["decoders"][key]["p_fail"] - r["decoders"][key]["p_fail_lo"]) for r in sub2]
-        hi = [max(0.0, r["decoders"][key]["p_fail_hi"] - r["decoders"][key]["p_fail"]) for r in sub2]
-        ax.errorbar(ds, ys, yerr=[lo, hi], color=COLORS[key], linestyle=ls, marker=mk, capsize=2.5, label=label)
+        ds_pos, ys, lo, hi = [], [], [], []
+        for r in sub2:
+            rec = r["decoders"][key]
+            if rec["is_zero_count"]:
+                ax.plot(r["d"], rec["p_fail_hi"], marker="v", markersize=6.2,
+                        markerfacecolor="none", markeredgecolor=COLORS[key], linestyle="none")
+                ax.annotate("95% UB", xy=(r["d"], rec["p_fail_hi"]),
+                            xytext=(r["d"] - 1.25, rec["p_fail_hi"] * 0.45),
+                            fontsize=7.0, color=COLORS[key],
+                            arrowprops=dict(arrowstyle="->", color=COLORS[key], lw=0.8))
+                continue
+            ds_pos.append(r["d"])
+            ys.append(rec["p_fail"])
+            lo.append(max(0.0, rec["p_fail"] - rec["p_fail_lo"]))
+            hi.append(max(0.0, rec["p_fail_hi"] - rec["p_fail"]))
+        ax.errorbar(ds_pos, ys, yerr=[lo, hi], color=COLORS[key], linestyle=ls, marker=mk, capsize=2.5, label=label)
     ax.set_yscale("log")
+    ax.set_ylim(2e-5, 0.85)
     ax.set_xticks(ds)
     ax.set_xlabel(r"Surface-code distance $d$")
     ax.set_ylabel(r"Conditional $X$-memory failure $P_{\mathrm{fail}\mid\mathrm{burst}}$")
@@ -293,6 +306,83 @@ def plot_fig4(data: dict, out_dir: Path) -> None:
     _save(fig, out_dir, "fig4_kurilovich_willow_phase_bursts")
 
 
+def plot_fig5(data: dict, out_dir: Path) -> None:
+    s4 = data["suite_4_false_alarm_and_mismatch"]
+    fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.1))
+
+    # Panel (a): Quiet-round false-alarm failure probability P_fail|FA vs d (Quiet X-memory, R=128 rounds)
+    ax = axes[0]
+    qx = sorted([r for r in s4["quiet_false_alarm"] if r["regime"] == "quiet_x_memory_phase_trigger"], key=lambda r: r["d"])
+    ds = [r["d"] for r in qx]
+    for key, label, ls, mk in [
+        ("hard_erasure", r"False-Alarm Hard-Erasure ($p_{\mathrm{dec}}=0.48$)", "-.", "s"),
+        ("hard_matched_p", r"False-Alarm Matched-Peak Disk ($p=0.06$)", "--", "P"),
+        ("bayes_conv", r"False-Alarm Bayes-Conv. (2D Gauss.)", "-", "D"),
+        ("soft_halo", r"False-Alarm Soft-Halo ($0.35\,p_{\mathrm{peak}}$)", "-", "^"),
+        ("blind", "Quiet Burst-Blind Baseline", ":", "o"),
+    ]:
+        ys, lo, hi = [], [], []
+        for r in qx:
+            rec = r["decoders"][key]
+            if rec["is_zero_count"]:
+                ax.plot(r["d"], rec["p_fail_hi"], marker="v", markersize=6.0,
+                        markerfacecolor="none", markeredgecolor=COLORS[key], linestyle="none")
+                ys.append(np.nan)
+                lo.append(0.0)
+                hi.append(0.0)
+            else:
+                ys.append(rec["p_fail"])
+                lo.append(max(0.0, rec["p_fail"] - rec["p_fail_lo"]))
+                hi.append(max(0.0, rec["p_fail_hi"] - rec["p_fail"]))
+        ds_ok = [d for d, y in zip(ds, ys) if not np.isnan(y)]
+        ys_ok = [y for y in ys if not np.isnan(y)]
+        lo_ok = [l for y, l in zip(ys, lo) if not np.isnan(y)]
+        hi_ok = [h for y, h in zip(ys, hi) if not np.isnan(y)]
+        if ds_ok:
+            ax.errorbar(ds_ok, ys_ok, yerr=[lo_ok, hi_ok], color=COLORS[key], linestyle=ls, marker=mk, capsize=2.5, label=label)
+    ax.set_yscale("log")
+    ax.set_xticks(ds)
+    ax.set_ylim(3e-7, 0.48)
+    ax.set_xlabel(r"Surface-code distance $d$ ($R=128$ quiet rounds)")
+    ax.set_ylabel(r"Quiet false-alarm failure $P_{\mathrm{fail}\mid\mathrm{FA}}$")
+    ax.set_title(r"(a) Quiet-round false-alarm immunity ($X$-memory, no burst)")
+    ax.grid(True, which="both", alpha=0.25)
+    ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="lower left", fontsize=6.9)
+
+    # Panel (b): Prior miscalibration & onset latency robustness (Suite 4B, d=9, p_true=0.06, tau=80c)
+    ax = axes[1]
+    mm = s4["prior_mismatch_and_latency"]["decoders"]
+    bars = [
+        ("bayes_matched", "Matched\nPrior"),
+        ("bayes_p0.33x", r"$\hat{p}=0.33p$"),
+        ("bayes_p0.50x", r"$\hat{p}=0.5p$"),
+        ("bayes_p2.00x", r"$\hat{p}=2.0p$"),
+        ("bayes_p3.00x", r"$\hat{p}=3.0p$"),
+        ("bayes_tau0.50x", r"$\hat{\tau}=0.5\tau$"),
+        ("bayes_tau2.00x", r"$\hat{\tau}=2.0\tau$"),
+        ("bayes_delay_1cyc", r"$\Delta t_0=+1\mathrm{c}$"),
+        ("bayes_delay_3cyc", r"$\Delta t_0=+3\mathrm{c}$"),
+    ]
+    x = np.arange(len(bars))
+    gs = [mm[k]["gain_vs_blind"] for k, _ in bars]
+    ylo = [max(0.0, mm[k]["gain_vs_blind"] - mm[k]["gain_ci_lo"]) for k, _ in bars]
+    yhi = [max(0.0, mm[k]["gain_ci_hi"] - mm[k]["gain_vs_blind"]) for k, _ in bars]
+    cols = ["#1e8449"] + ["#27ae60"] * 6 + ["#2980b9"] * 2
+    ax.bar(x, gs, width=0.62, color=cols, alpha=0.88, yerr=[ylo, yhi], capsize=2.5, error_kw={"lw": 0.9})
+    ax.axhline(mm["oracle"]["gain_vs_blind"], color="#7d3c98", linestyle=":", lw=1.4, label=f"Oracle-Exact ({mm['oracle']['gain_vs_blind']:.2f}x)")
+    ax.axhline(1.0, color="#222222", linestyle="--", lw=1.0, label="Burst-Blind (1.00x)")
+    ax.set_xticks(x)
+    ax.set_xticklabels([lbl for _, lbl in bars], fontsize=7.2, rotation=22)
+    ax.set_ylim(0.0, max(mm["oracle"]["gain_vs_blind"] * 1.18, 2.7))
+    ax.set_ylabel(r"Paired gain vs. Blind ($G$, $30\mathrm{k}$ shots)")
+    ax.set_title(r"(b) Robustness to $3\times$ prior mismatch & trigger delay ($d=9$)")
+    ax.grid(True, axis="y", alpha=0.25)
+    ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="upper right", fontsize=7.5)
+
+    fig.tight_layout(w_pad=2.0)
+    _save(fig, out_dir, "fig5_false_alarm_and_mismatch")
+
+
 def main() -> None:
     root = Path(__file__).resolve().parent.parent
     data = json.loads((root / "data" / "paper_a_burst_results.json").read_text(encoding="utf-8"))
@@ -302,7 +392,8 @@ def main() -> None:
     plot_fig2(data, out_dir)
     plot_fig3(data, out_dir)
     plot_fig4(data, out_dir)
-    print(f"Generated all 4 Paper A vector figures in {out_dir}")
+    plot_fig5(data, out_dir)
+    print(f"Generated all 5 Paper A v1.1.0 vector figures in {out_dir}")
 
 
 if __name__ == "__main__":

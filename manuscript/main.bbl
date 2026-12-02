@@ -143,14 +143,14 @@ Qian Xu, Alireza Seif, Haoxiong Yan, Nam Mannucci, Bernard~Ousmane Sane, Rodney
   2022.
 \newblock \doi{10.1103/PhysRevLett.129.240502}.
 
-\bibitem[Kurilovich et~al.(2025)Kurilovich, Roberts, Martin, McEwen, Eickbusch,
+\bibitem[Kurilovich et~al.(2026)Kurilovich, Roberts, Martin, McEwen, Eickbusch,
   Faoro, Ioffe, Atalaya, Bilmes, Kreikebaum, et~al.]{Kurilovich2025PRX}
 Vladislav~D. Kurilovich, Gabrielle Roberts, Leigh~S. Martin, Matt McEwen, Alec
   Eickbusch, Lara Faoro, Lev~B. Ioffe, Juan Atalaya, Alexander Bilmes,
   John~Mark Kreikebaum, et~al.
-\newblock Correlated error bursts in a gap-engineered superconducting qubit
-  array.
-\newblock \emph{arXiv preprint arXiv:2506.18228}, 2025.
+\newblock Correlated phase error bursts in a gap-engineered superconducting
+  qubit array.
+\newblock \emph{Physical Review X}, 16:\penalty0 021025, 2026.
 \newblock arXiv:2506.18228.
 
 \bibitem[Orrell and Loer(2021)]{Orrell2021}
@@ -176,7 +176,7 @@ Bernard~Ousmane Sane, Rodney Van~Meter, and Michal Hajdu{\v{s}}ek.
 \newblock Fight or flight: Cosmic ray-induced phonons and the quantum surface
   code.
 \newblock In \emph{2023 IEEE International Conference on Quantum Computing and
-  Engineering (QCE)}, 2023.
+  Engineering (QCE)}, pages 1378--1388, 2023.
 \newblock arXiv:2307.16533.
 
 \bibitem[Chadwick et~al.(2024)Chadwick, Kang, Viszlai, Lin, and
@@ -186,7 +186,7 @@ Jason~D. Chadwick, Christopher Kang, Joshua Viszlai, Sophia~Fuhui Lin, and
 \newblock Averting multi-qubit burst errors in surface code magic state
   factories.
 \newblock In \emph{2024 IEEE International Conference on Quantum Computing and
-  Engineering (QCE)}, 2024.
+  Engineering (QCE)}, pages 1089--1101, 2024.
 \newblock arXiv:2405.00146.
 
 \bibitem[Kim(2026)]{Kim2026LatticeSurgery}
