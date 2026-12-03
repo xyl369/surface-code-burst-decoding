@@ -229,7 +229,7 @@ def plot_fig3(data: dict, out_dir: Path) -> None:
     ax.set_xticks(ds)
     ax.set_xlabel(r"Surface-code distance $d$")
     ax.set_ylabel(r"Conditional burst failure $P_{\mathrm{fail}\mid\mathrm{burst}}$")
-    ax.set_title(r"(b) Distance scaling at $\tau_{\mathrm{qp}}=33\,\mu\mathrm{s}$ (Li et al. 2025)")
+    ax.set_title(r"(b) Distance scaling at $\tau_{\mathrm{qp}}=33\,\mu\mathrm{s}$ (Ta/Al regime)")
     ax.grid(True, which="both", alpha=0.25)
     ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="lower left", fontsize=7.6)
 
@@ -259,7 +259,7 @@ def plot_fig4(data: dict, out_dir: Path) -> None:
         ax.errorbar(taus, ys, yerr=[lo, hi], color=COLORS[key], linestyle=ls, marker=mk, capsize=2.5, label=label)
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlabel(r"Phase-burst decay constant $\tau_\phi$ [$\mu\mathrm{s}$] (Willow $\approx 400\,\mu\mathrm{s}$)")
+    ax.set_xlabel(r"Phase-burst decay constant $\tau_\phi$ [$\mu\mathrm{s}$] (burst decay $\sim 400\,\mu\mathrm{s}$)")
     ax.set_ylabel(r"Conditional $X$-memory failure $P_{\mathrm{fail}\mid\mathrm{burst}}$ ($d=9$)")
     ax.set_title("(a) Gap-engineered $Z$-phase tails ($p_{\\mathrm{peak}}=0.06$, ~25-30 qubits)")
     ax.grid(True, which="both", alpha=0.25)
@@ -298,7 +298,7 @@ def plot_fig4(data: dict, out_dir: Path) -> None:
     ax.set_xticks(ds)
     ax.set_xlabel(r"Surface-code distance $d$")
     ax.set_ylabel(r"Conditional $X$-memory failure $P_{\mathrm{fail}\mid\mathrm{burst}}$")
-    ax.set_title(r"(b) Distance scaling at $\tau_\phi = 198\,\mu\mathrm{s}$ (Kurilovich/Willow)")
+    ax.set_title(r"(b) Distance scaling at $\tau_\phi = 198\,\mu\mathrm{s}$ ($p_{\mathrm{peak}}=0.06$)")
     ax.grid(True, which="both", alpha=0.25)
     ax.legend(frameon=True, facecolor="white", framealpha=0.92, loc="lower left", fontsize=7.3)
 

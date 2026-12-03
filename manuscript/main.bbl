@@ -42,6 +42,15 @@ C.~D. Wilen, S.~Abdullah, N.~A. Kurinsky, C.~Stanford, L.~Cardani,
 \newblock \emph{Nature}, 594:\penalty0 369--373, 2021.
 \newblock \doi{10.1038/s41586-021-03557-5}.
 
+\bibitem[Bratrud et~al.(2025)Bratrud, Lewis, Anyang, Col{\'o}n~Cesan{\'i},
+  Dyson, Magoon, Sabhari, Spahn, Wagner, Gualtieri, et~al.]{Bratrud2025NEXUS}
+G.~Bratrud, S.~Lewis, K.~Anyang, A.~Col{\'o}n~Cesan{\'i}, T.~Dyson, H.~Magoon,
+  D.~Sabhari, G.~Spahn, G.~Wagner, R.~Gualtieri, et~al.
+\newblock Measurement of correlated charge noise in superconducting qubits at
+  an underground facility.
+\newblock \emph{Nature Communications}, 16:\penalty0 9906, 2025.
+\newblock \doi{10.1038/s41467-025-63724-4}.
+
 \bibitem[Cardani et~al.(2021)Cardani, Valenti, Casali, Catelani, Charpentier,
   Clemenza, Colantoni, Cruciani, D'Imperio, Gironi, et~al.]{Cardani2021}
 L.~Cardani, F.~Valenti, N.~Casali, G.~Catelani, T.~Charpentier, M.~Clemenza,
@@ -85,15 +94,6 @@ Xuegang Li, Junhua Wang, Yao-Yao Jiang, Guang-Ming Xue, Xiaoxia Cai, Jun Zhou,
 \newblock Cosmic-ray-induced correlated errors in superconducting qubit array.
 \newblock \emph{Nature Communications}, 16:\penalty0 4677, 2025.
 \newblock \doi{10.1038/s41467-025-59778-z}.
-
-\bibitem[Bratrud et~al.(2025)Bratrud, Lewis, Anyang, Col{\'o}n~Cesan{\'i},
-  Dyson, Magoon, Sabhari, Spahn, Wagner, Gualtieri, et~al.]{Bratrud2025NEXUS}
-G.~Bratrud, S.~Lewis, K.~Anyang, A.~Col{\'o}n~Cesan{\'i}, T.~Dyson, H.~Magoon,
-  D.~Sabhari, G.~Spahn, G.~Wagner, R.~Gualtieri, et~al.
-\newblock Measurement of correlated charge noise in superconducting qubits at
-  an underground facility.
-\newblock \emph{Nature Communications}, 16, 2025.
-\newblock \doi{10.1038/s41467-025-63724-4}.
 
 \bibitem[Iaia et~al.(2022)Iaia, Ku, Ballard, Larson, Yelton, Liu, Patel,
   McDermott, and Plourde]{Iaia2022}
@@ -151,6 +151,7 @@ Vladislav~D. Kurilovich, Gabrielle Roberts, Leigh~S. Martin, Matt McEwen, Alec
 \newblock Correlated phase error bursts in a gap-engineered superconducting
   qubit array.
 \newblock \emph{Physical Review X}, 16:\penalty0 021025, 2026.
+\newblock \doi{10.1103/1bl4-b2f7}.
 \newblock arXiv:2506.18228.
 
 \bibitem[Orrell and Loer(2021)]{Orrell2021}
@@ -177,6 +178,7 @@ Bernard~Ousmane Sane, Rodney Van~Meter, and Michal Hajdu{\v{s}}ek.
   code.
 \newblock In \emph{2023 IEEE International Conference on Quantum Computing and
   Engineering (QCE)}, pages 1378--1388, 2023.
+\newblock \doi{10.1109/QCE57702.2023.00156}.
 \newblock arXiv:2307.16533.
 
 \bibitem[Chadwick et~al.(2024)Chadwick, Kang, Viszlai, Lin, and
@@ -187,6 +189,7 @@ Jason~D. Chadwick, Christopher Kang, Joshua Viszlai, Sophia~Fuhui Lin, and
   factories.
 \newblock In \emph{2024 IEEE International Conference on Quantum Computing and
   Engineering (QCE)}, pages 1089--1101, 2024.
+\newblock \doi{10.1109/QCE60285.2024.00128}.
 \newblock arXiv:2405.00146.
 
 \bibitem[Kim(2026)]{Kim2026LatticeSurgery}
@@ -207,8 +210,16 @@ Anuj~K. Nayak, Paul~G. Baity, Peter~J. Love, Nicholas Jeon, Byung-Jun Yoon,
   Adolfy Hoisie, and Lav~R. Varshney.
 \newblock Iterative decoding of stabilizer codes under radiation-induced
   correlated noise.
-\newblock \emph{arXiv preprint arXiv:2603.18231}, 2026.
+\newblock In \emph{2026 IEEE International Symposium on Information Theory
+  (ISIT)}, pages 1--6, 2026.
+\newblock \doi{10.1109/ISIT62367.2026.11653738}.
 \newblock arXiv:2603.18231.
+
+\bibitem[Gidney(2021)]{Gidney2021Stim}
+Craig Gidney.
+\newblock {Stim}: a fast stabilizer circuit simulator.
+\newblock \emph{Quantum}, 5:\penalty0 497, 2021.
+\newblock \doi{10.22331/q-2021-07-06-497}.
 
 \bibitem[Higgott(2022)]{Higgott2022PyMatching}
 Oscar Higgott.
@@ -224,11 +235,5 @@ Oscar Higgott and Craig Gidney.
   minimum-weight matching.
 \newblock \emph{Quantum}, 9:\penalty0 1600, 2025.
 \newblock \doi{10.22331/q-2025-01-20-1600}.
-
-\bibitem[Gidney(2021)]{Gidney2021Stim}
-Craig Gidney.
-\newblock {Stim}: a fast stabilizer circuit simulator.
-\newblock \emph{Quantum}, 5:\penalty0 497, 2021.
-\newblock \doi{10.22331/q-2021-07-06-497}.
 
 \end{thebibliography}
