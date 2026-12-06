@@ -1,6 +1,6 @@
 {
   "title": "Soft-Halo and Bayesian-Marginalized Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "upload_type": "publication",
   "publication_type": "preprint",
   "license": "MIT",
@@ -9,6 +9,18 @@
       "name": "Li, Xiaoyi",
       "affiliation": "Independent Researcher",
       "orcid": "0009-0000-0482-2376"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/xyl369/surface-code-burst-decoding/tree/v1.3.0",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24734478",
+      "relation": "references",
+      "scheme": "doi"
     }
   ],
   "keywords": [

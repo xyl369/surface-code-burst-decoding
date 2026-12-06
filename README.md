@@ -3,12 +3,13 @@
 **Author:** Xiaoyi Li (Independent Researcher, ORCID: [0009-0000-0482-2376](https://orcid.org/0009-0000-0482-2376))  
 **Version:** `1.3.0` (2026-12-06)  
 **Repository:** [https://github.com/xyl369/surface-code-burst-decoding](https://github.com/xyl369/surface-code-burst-decoding)  
-**Zenodo DOI:** [10.5281/zenodo.24884881](https://doi.org/10.5281/zenodo.24884881)  
+**Zenodo DOI (`v1.3.0`):** [10.5281/zenodo.24884881](https://doi.org/10.5281/zenodo.24884881) (Concept DOI: [10.5281/zenodo.24884880](https://doi.org/10.5281/zenodo.24884880))  
+**Companion System-Level Study:** [embodied-ftqc-bounds (`v2.2.0`)](https://github.com/xyl369/embodied-ftqc-bounds) ([Zenodo DOI: 10.5281/zenodo.24885016](https://doi.org/10.5281/zenodo.24885016))  
 **License:** MIT
 
 ## Overview
 
-Reproducible Stim + PyMatching simulation code, paired-shot statistics, vector figures, regression tests, and LaTeX manuscript for the preprint *Soft-Halo and Bayesian-Marginalized Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes*.
+Reproducible Stim + PyMatching simulation code, paired-shot statistics, vector figures, automated consistency tests, and LaTeX manuscript for *Soft-Halo and Bayesian-Marginalized Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes*.
 
 Across **8,005,000 unique circuit-level Stim trajectories** (**30,400,821 PyMatching evaluations**) on rotated planar surface codes ($d = 5$--$15$), this repository evaluates one-shot, two-pass, and sliding-window MWPM edge-weight updates across single-round depolarizing disks, multi-round quasiparticle relaxation tails, and post-gap-engineering $Z$-biased phase bursts:
 
@@ -18,22 +19,46 @@ Across **8,005,000 unique circuit-level Stim trajectories** (**30,400,821 PyMatc
 - **Quiet-round false alarms and parameter mismatch (Suites 4A, 4B):** Quantifies uniform one-sided $95\%$ Clopper-Pearson false-alarm upper bounds ($P_{\mathrm{UB},95} = 1.55\times 10^{-4}$ for $d = 9$ $X$-memory) and insensitivity to $0.33\times$--$3.0\times$ amplitude mismatch, $0.5\times$--$2.0\times$ decay mismatch, and $+1/+3$-cycle trigger latency.
 - **Sensor-free end-to-end detection, selection bias, and rare-event break-even (Suite 4C):** Evaluates $500\mathrm{k}$ ($Z$) and $100\mathrm{k}$ ($X$) quiet calibrations, directly decoding all quiet false-alarm trajectories (`15/146` Hard-Halo and `4/146` Centroid-Bayes failures vs. `0/146` for Two-Pass MAP and Capped MAP), achieving $1.95\times$--$2.53\times$ ($1.31\times$--$2.09\times$ at $p_{\mathrm{FA}} = 0.2\text{--}1.0\times 10^{-5}$) conditional suppression while delineating the unconditional $\sim 1\,\mathrm{hr}^{-1}$ break-even threshold.
 
+## For Editors and Peer Reviewers (60-Second Verification)
+
+To verify mathematical invariants, paired-shot accounting, statistical bounds, BibTeX/manuscript consistency, and archived release checksums without re-running the full 8.01M-trajectory Monte Carlo sweep:
+
+```bash
+# 1. Create the locked Python 3.12 environment (Stim 1.16.0, PyMatching 2.4.0)
+uv sync --frozen
+
+# 2. Run the automated mathematical, statistical, and consistency test suite (< 1 s)
+.venv/bin/pytest -v
+
+# 3. Verify SHA-256 digests of the released PDF, arXiv tarball, and Zenodo archive
+(cd dist && shasum -a 256 -c SHA256SUMS.txt)
+
+# 4. Regenerate all 5 vector PDF/PNG figures from data/paper_a_burst_results.json (< 5 s)
+.venv/bin/python src/generate_figures.py
+```
+
+To re-run the complete 8,005,000-trajectory simulation from scratch with fixed deterministic seeds (typically 25–45 minutes on a multi-core laptop/workstation depending on CPU count):
+
+```bash
+.venv/bin/python src/burst_decoding_sim.py
+```
+
 ## Repository Layout
 
 - `src/burst_decoding_sim.py` — Paired-shot Stim v1.16 + PyMatching v2.4 simulator (Suites 1, 2A, 2A-Aniso, 2B, 2C, 3A, 3B, 4A, 4B, 4C, 5).
 - `src/generate_figures.py` — Script generating all 5 vector PDF and 300-DPI PNG figures.
-- `data/paper_a_burst_results.json` — Complete simulation outputs and confidence intervals.
+- `data/paper_a_burst_results.json` — Complete simulation outputs, paired counts, and confidence intervals.
 - `figures/` — Figures `fig1`--`fig5`.
 - `manuscript/` — LaTeX source (`main.tex`), bibliography (`references.bib`), and compiled 15-page `main.pdf`.
-- `tests/test_paper_a.py` — Automated mathematical, statistical, and manuscript consistency tests.
+- `tests/test_paper_a.py` — Automated mathematical, statistical, metadata, and manuscript consistency tests.
+- `dist/` — Verified release PDF, arXiv source tarball, Zenodo archive, SHA-256 checksums, and peer-review submission kit (`dist/peer_review/`).
 
-## Reproducing Results
+## Companion Study Scope Separation
 
-```bash
-uv venv --python 3.12
-uv pip install -r <(python3 -c 'import tomllib; print("\n".join(tomllib.load(open("pyproject.toml","rb"))["project"]["dependencies"]))')
+This work focuses exclusively on **patch-level circuit-level surface-code decoding** under imperfectly localized correlated bursts ($d = 5$--$15$). Its baseline error-suppression parameters ($\Lambda_X, \Lambda_Z$) and post-gap-engineering $Z$-phase burst failure curves feed into a separate system-level architecture study (*Internal Background Limits, Modular Erasure Overhead, and Cryogenic Power Trade-offs in Superconducting Fault-Tolerant Quantum Computation*, [Zenodo DOI: 10.5281/zenodo.24885016](https://doi.org/10.5281/zenodo.24885016)), which analyzes underground shielding, radiopure packaging, multi-chip outer erasure codes, and multi-stage dilution-refrigerator power budgets.
 
-.venv/bin/python src/burst_decoding_sim.py
-.venv/bin/python src/generate_figures.py
-.venv/bin/pytest -v
-```
+## Declarations
+
+- **Funding:** This research received no external funding.
+- **Competing Interests:** The author declares no competing financial or non-financial interests.
+- **License & Data Availability:** All code, data, and manuscript files are publicly released under the MIT License at GitHub and Zenodo (`10.5281/zenodo.24884881`).

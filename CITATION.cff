@@ -1,9 +1,19 @@
 cff-version: 1.2.0
 message: "If you use this code or paired-shot simulation data, please cite it as below."
 title: "Soft-Halo and Bayesian-Marginalized Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes"
-version: "1.2.0"
-date-released: "2026-12-02"
+version: "1.3.0"
+date-released: "2026-12-06"
 license: "MIT"
+url: "https://github.com/xyl369/surface-code-burst-decoding"
+repository-code: "https://github.com/xyl369/surface-code-burst-decoding"
+doi: "10.5281/zenodo.24884881"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24884881"
+    description: "Zenodo archive for version 1.3.0"
+  - type: doi
+    value: "10.5281/zenodo.24884880"
+    description: "Zenodo Concept DOI (resolves to latest version)"
 authors:
   - family-names: "Li"
     given-names: "Xiaoyi"

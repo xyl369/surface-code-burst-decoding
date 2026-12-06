@@ -1,13 +1,15 @@
 """
-Automated Regression & Consistency Guard Suite for Paper A (v1.2.0)
+Automated Regression & Consistency Guard Suite for Paper A (v1.3.0)
 ===================================================================
 Verifies mathematical invariants of Bayesian spatial convolution, zero spatial weight
 quantization, exact paired-shot accounting, cluster bootstrap CIs, exact tail truncation,
 quiet-round false-alarm immunity, prior-mismatch robustness, blind end-to-end two-pass
-MAP localization (Suite 4C), and clean Physical Review prose / BibTeX hygiene.
+MAP localization (Suite 4C), Suite 5 streaming/correlated controls, repository metadata,
+and clean Physical Review prose / BibTeX hygiene.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -215,3 +217,31 @@ def test_manuscript_and_bibtex_hygiene():
     assert "Data and Code Availability" in tex
     assert "https://github.com/xyl369/surface-code-burst-decoding" in tex
     assert "10.5281/zenodo.24884881" in tex
+
+
+def test_repository_metadata_and_release_integrity():
+    zenodo_meta = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    assert zenodo_meta["version"] == "1.3.0"
+    assert zenodo_meta["license"] == "MIT"
+
+    cff_txt = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    assert 'version: "1.3.0"' in cff_txt
+    assert 'doi: "10.5281/zenodo.24884881"' in cff_txt
+    assert "https://github.com/xyl369/surface-code-burst-decoding" in cff_txt
+
+    # Ensure zero machine-specific hardcoded paths in src/ (cross-machine reproducibility)
+    for py_file in sorted((ROOT / "src").glob("*.py")):
+        src_txt = py_file.read_text(encoding="utf-8")
+        assert "/Users/" not in src_txt and "/home/" not in src_txt, f"Hardcoded local path in {py_file.name}"
+
+    sums_path = ROOT / "dist" / "SHA256SUMS.txt"
+    if sums_path.exists():
+        for line in sums_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            expected_hash, filename = line.split(None, 1)
+            target = ROOT / "dist" / filename.strip()
+            assert target.exists(), f"Missing release artifact: {filename}"
+            actual_hash = hashlib.sha256(target.read_bytes()).hexdigest()
+            assert actual_hash == expected_hash, f"SHA-256 mismatch for {filename}"
