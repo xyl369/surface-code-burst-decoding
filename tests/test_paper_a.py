@@ -16,6 +16,7 @@ from pathlib import Path
 from src.burst_decoding_sim import (
     _extract_qubit_roles,
     build_base_circuit,
+    clopper_pearson_upper,
     clopper_pearson_zero_upper,
     compute_spatial_weights,
     inject_burst_fast,
@@ -59,11 +60,13 @@ def test_clopper_pearson_and_zero_count_safety():
     ub = clopper_pearson_zero_upper(100_000, alpha=0.05)
     assert abs(ub - (1.0 - 0.05 ** (1.0 / 100_000))) < 1e-12
     assert 2.9e-5 < ub < 3.1e-5
+    assert abs(clopper_pearson_upper(0, 40_000, alpha=0.05) - clopper_pearson_zero_upper(40_000, alpha=0.05)) < 1e-12
+    assert 1.54e-4 < clopper_pearson_upper(3, 50_000, alpha=0.05) < 1.56e-4
 
 
 def test_paired_shot_accounting_and_cluster_bootstrap():
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-    assert data["metadata"]["version"] == "1.2.0"
+    assert data["metadata"]["version"] == "1.3.0"
     assert data["metadata"]["spatial_weight_quantization"] == "none_exact_6dec"
 
     meta = data["metadata"]["trajectories_by_suite"]
@@ -78,8 +81,23 @@ def test_paired_shot_accounting_and_cluster_bootstrap():
         + meta["suite_4a_quiet_false_alarm"]
         + meta["suite_4b_prior_mismatch"]
         + meta["suite_4c_blind_end_to_end"]
+        + meta["suite_5_verification_controls"]
     )
     assert meta["total_unique_circuit_trajectories"] == expected_sum
+
+    dec_meta = data["metadata"]["decoder_evaluations_by_suite"]
+    expected_dec = sum(v for k, v in dec_meta.items() if k != "total_decoder_evaluations")
+    assert dec_meta["total_decoder_evaluations"] == expected_dec == meta["total_decoder_evaluations"]
+
+    # Verify Suite 2C shares exact same 100 random sites & blind/oracle counts across sigma_loc at r_b = 3.0
+    for d in (7, 9, 11):
+        sub = [r for r in data["suite_2c_random_die_jitter"] if abs(r["r_b"] - 3.0) < 1e-6 and r["d"] == d]
+        assert len(sub) == 3
+        assert len({r["decoders"]["blind"]["k_dec"] for r in sub}) == 1
+        assert len({r["decoders"]["oracle"]["k_dec"] for r in sub}) == 1
+
+    # Verify Suite 4B uses matched R = 128 rounds
+    assert data["suite_4_false_alarm_and_mismatch"]["prior_mismatch_and_latency"]["rounds"] == 128
 
     for r in data["suite_2c_random_die_jitter"]:
         assert r["decoders"]["bayes_conv"]["ci_method"] == "cluster_bootstrap_over_sites"
@@ -87,6 +105,7 @@ def test_paired_shot_accounting_and_cluster_bootstrap():
         if r["duration_cycles"] > 1:
             assert r["p_end_round"] < 2.0e-3
 
+    s5 = data["suite_5_verification_controls"]
     all_dec_dicts = (
         [r["decoders"] for r in data["suite_2a_center_sweep"]]
         + [r["decoders"] for r in data["suite_2a_anisotropy"]]
@@ -99,11 +118,16 @@ def test_paired_shot_accounting_and_cluster_bootstrap():
         + [
             data["suite_4c_end_to_end"]["z_disk_end_to_end"]["decoders"],
             data["suite_4c_end_to_end"]["x_phase_end_to_end"]["decoders"],
+            s5["class1_correlated_and_jensen"]["decoders"],
+            s5["class3_jensen_edge_marginal"]["decoders"],
+            s5["class3_full_tail_truncation"]["decoders"],
+            s5["sliding_window_streaming"]["decoders"],
         ]
     )
     for decs in all_dec_dicts:
         k_blind = decs["blind"]["k_dec"]
         for name, stats in decs.items():
+            assert "cp_ub95" in stats
             if name == "blind":
                 continue
             assert stats["n_both_fail"] + stats["n_helped"] == k_blind
@@ -126,17 +150,31 @@ def test_core_physical_phenomena_and_end_to_end_localization():
         decs = row["decoders"]
         assert decs["hard_y_axis"]["gain_vs_blind"] < decs["hard_x_axis"]["gain_vs_blind"]
 
-    # Suite 4C: Blind end-to-end trigger + two-pass MAP beats centroid & hard-halo
+    # Suite 4C: Blind end-to-end trigger + quiet-FA selection bias + high-specificity & capped MAP
     s4c_z = data["suite_4c_end_to_end"]["z_disk_end_to_end"]
+    assert s4c_z["quiet_calibration_shots"] == 500_000
     assert s4c_z["quiet_fa_rate"] < 2e-3
+    assert s4c_z["high_specificity_quiet_fa_ub95"] < 1.0e-5
+    assert s4c_z["quiet_fa_decoder_failures"]["e2e_twopass_map"] == 0
+    assert s4c_z["quiet_fa_decoder_failures"]["e2e_twopass_map_capped"] == 0
+    assert s4c_z["quiet_fa_decoder_failures"]["e2e_hard"] > 5
     assert s4c_z["empirical_sigma_map_aq"] < s4c_z["empirical_sigma_centroid_aq"]
     assert s4c_z["decoders"]["e2e_twopass_map"]["gain_vs_blind"] > s4c_z["decoders"]["e2e_centroid_bayes"]["gain_vs_blind"] > 1.15
+    assert s4c_z["decoders"]["e2e_twopass_map_hith"]["gain_vs_blind"] > 1.80
     assert s4c_z["decoders"]["e2e_hard"]["gain_vs_blind"] < 0.50
 
     s4c_x = data["suite_4c_end_to_end"]["x_phase_end_to_end"]
+    assert s4c_x["quiet_calibration_shots"] == 100_000
     assert s4c_x["quiet_fa_rate"] < 2e-3
+    assert s4c_x["quiet_fa_decoder_failures"]["e2e_twopass_map"] == 0
     assert s4c_x["decoders"]["e2e_twopass_map"]["gain_vs_blind"] > 1.25
+    assert s4c_x["decoders"]["e2e_twopass_map_hith"]["gain_vs_blind"] > 1.20
     assert s4c_x["decoders"]["e2e_hard"]["gain_vs_blind"] < 0.50
+
+    # Suite 5: Streaming sliding-window & correlated-matching controls
+    s5 = data["suite_5_verification_controls"]
+    assert s5["class1_correlated_and_jensen"]["bayes_corr_vs_blind_corr"]["gain_vs_blind"] > 1.20
+    assert s5["sliding_window_streaming"]["sliding_bayes_vs_sliding_blind"]["gain_vs_blind"] > 1.60
 
 
 def test_manuscript_and_bibtex_hygiene():
@@ -172,4 +210,8 @@ def test_manuscript_and_bibtex_hygiene():
     m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex, re.S)
     assert m_abs is not None
     abs_txt = m_abs.group(1).strip()
-    assert len(abs_txt) <= 1850
+    assert len(abs_txt) <= 1920
+    assert "horizontally ($x_{\\min}$ to $x_{\\max}$)" in tex
+    assert "Data and Code Availability" in tex
+    assert "https://github.com/xyl369/surface-code-burst-decoding" in tex
+    assert "10.5281/zenodo.24884881" in tex

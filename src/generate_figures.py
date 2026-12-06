@@ -1,5 +1,5 @@
 """
-Publication-Grade APS Vector Figure Generator for Paper A (v1.1.0)
+Publication-Grade APS Vector Figure Generator for Paper A (v1.3.0)
 ==================================================================
 Reads `data/paper_a_burst_results.json` and deterministically produces 5 publication-grade
 vector PDF + 300-DPI PNG figures in `figures/`:
@@ -393,7 +393,7 @@ def main() -> None:
     plot_fig3(data, out_dir)
     plot_fig4(data, out_dir)
     plot_fig5(data, out_dir)
-    print(f"Generated all 5 Paper A v1.1.0 vector figures in {out_dir}")
+    print(f"Generated all 5 Paper A v1.3.0 vector figures in {out_dir}")
 
 
 if __name__ == "__main__":
