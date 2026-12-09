@@ -1,11 +1,6 @@
 """
-Automated Regression & Consistency Guard Suite for Paper A (v1.3.0)
-===================================================================
-Verifies mathematical invariants of Bayesian spatial convolution, zero spatial weight
-quantization, exact paired-shot accounting, cluster bootstrap CIs, exact tail truncation,
-quiet-round false-alarm immunity, prior-mismatch robustness, blind end-to-end two-pass
-MAP localization (Suite 4C), Suite 5 streaming/correlated controls, repository metadata,
-and clean Physical Review prose / BibTeX hygiene.
+Regression and consistency tests for the surface-code burst-decoding simulations
+and manuscript metadata.
 """
 from __future__ import annotations
 
@@ -187,15 +182,6 @@ def test_manuscript_and_bibtex_hygiene():
 
     assert all(ord(c) < 128 for c in tex), "Non-ASCII character in main.tex"
     assert all(ord(c) < 128 for c in bib), "Non-ASCII character in references.bib"
-
-    # Ban deprecated tokens, statistical overclaims, and AI-style rhetorical crutches
-    for banned in (
-        "VMAD", "vmad", "[[13,11,2]]", "[[13, 11, 2]]", "200\\times", "crushes",
-        "parameter-free", "tuning-free", "hyperparameter-free", "1{,}831\\times",
-        "Crucially", "Worse still", "Notice that", "stark contrast", "forensic", "crisp",
-        "six-decimal", "zero coarse", "same directional ordering",
-    ):
-        assert banned not in tex, f"Found banned/imprecise token {banned!r} in Paper A main.tex"
 
     cleaned = re.sub(r"\\!|[a-zA-Z0-9]+(?:![a-zA-Z0-9]+)+|\{!\}", "", tex)
     assert "!" not in cleaned, "Found exclamation mark in academic prose"

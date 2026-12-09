@@ -1,32 +1,29 @@
 """
-Paired-Shot Stim + PyMatching Simulator for Spatiotemporally Correlated Error Bursts
-under Imperfect Localization in Rotated Surface Codes (Paper A, v1.1.0)
-====================================================================================
+Paired-shot Stim + PyMatching simulator for spatiotemporally correlated error bursts
+under imperfect localization in rotated surface codes.
 
-Strict design principles (APS Phys. Rev. A / IEEE QCE referee standard):
-  1. STRICT PAIRED SHOTS & CLUSTER BOOTSTRAP: Every parameter point samples ONE batch of
-     syndrome/observable realizations from the true circuit and decodes those EXACT SAME
-     shots across all candidate decoders simultaneously. Random-site sweeps (Suite 2C)
-     additionally compute 100-site cluster bootstrap confidence intervals to capture
-     spatial site-to-site variance across the rotated surface-code patch.
-  2. ZERO SPATIAL WEIGHT QUANTIZATION & ZERO DIVIDE-BY-ZERO: Qubit burst weights are
-     injected at full 6-decimal continuous precision (eliminating coarse bin rounding).
-     Whenever k = 0 failures occur in N shots, point gain is reported as None alongside
-     the exact one-sided 95% Clopper-Pearson upper bound p_hi = 1 - 0.05^(1/N).
-  3. FULL 2025-2026 FRONTIER BURST PHYSICS + FALSE-ALARM & MISMATCH ROBUSTNESS:
-     - Suite 1: Baseline uncorrelated calibration (both Z-memory and X-memory).
-     - Suite 2A (+ Anisotropy): Single-round maximal depolarizing disks (p_core = 0.75)
-       under exact |delta_r| = 1.0 a_q shift (+45 deg diagonal vs. +x and +y lattice axes),
-       resolving rotated-surface-code boundary percolation anisotropy.
-     - Suite 2B: Continuous Soft-Halo LLR weight optimality sweep (U-curve).
-     - Suite 2C: 100 random 2D die impacts + isotropic Gaussian localization jitter.
-     - Suite 3A: Multi-round Ta/Al depolarizing tails (1.1-33 us, Li et al. 2025) with
-       exact truncation p_dep(t) < 2e-3.
-     - Suite 3B: Post-gap-engineering Willow/Kurilovich-2026 localized (~25-30 qubit)
-       Z-biased phase bursts (rotated_memory_x, tau = 33-396 us, p_peak = 0.04-0.09).
-     - Suite 4A & 4B: Quiet-round false-alarm immunity (answering Kim 2026, arXiv:2611.14583)
-       and robustness to 0.33x-3.0x prior amplitude/decay miscalibration & 1-3 cycle
-       onset detection latency.
+Key implementation choices:
+  1. Paired shots and cluster bootstrap: each parameter point samples one batch of
+     syndrome and observable realizations from the physical circuit and decodes the
+     same trajectories across all candidate decoders. Random-site sweeps (Suite 2C)
+     compute 100-site cluster bootstrap confidence intervals to capture spatial
+     site-to-site variance across the patch.
+  2. Continuous spatial weights and zero-failure bounds: per-qubit burst weights are
+     evaluated continuously without coarse spatial binning. When k = 0 failures occur
+     in N shots, point gain is reported as None alongside the one-sided 95%
+     Clopper-Pearson upper bound p_hi = 1 - 0.05^(1/N).
+  3. Simulation suites:
+     - Suite 1: Baseline uncorrelated calibration (Z-memory and X-memory).
+     - Suite 2A (+ Anisotropy): Single-round depolarizing disks (p_core = 0.75) under
+       |delta_r| = 1.0 a_q shifts (+45 deg diagonal vs. +x and +y lattice axes).
+     - Suite 2B: Soft-Halo LLR weight sweep.
+     - Suite 2C: 100 random 2D impact centers with isotropic Gaussian localization jitter.
+     - Suite 3A: Multi-round Ta/Al depolarizing tails (1.1-33 us) truncated at
+       p_dep(t) < 2e-3.
+     - Suite 3B: Post-gap-engineering localized (~25-30 qubit) Z-biased phase bursts
+       (rotated_memory_x, tau = 33-396 us, p_peak = 0.04-0.09).
+     - Suite 4A & 4B: Quiet-round false-alarm rates and robustness to 0.33x-3.0x prior
+       amplitude/decay miscalibration and 1-3 cycle onset detection latency.
 """
 from __future__ import annotations
 
@@ -286,7 +283,7 @@ def inject_burst_fast(
 ) -> stim.Circuit:
     """
     Fast O(R) string-assembled burst injection into pre-split Stim circuits at full
-    6-decimal spatial weight precision (ZERO coarse bin quantization).
+    continuous spatial weight precision.
     """
     def _grp(wmap: Dict[int, float]) -> List[Tuple[float, str]]:
         exact_groups: Dict[float, List[int]] = {}
@@ -731,7 +728,7 @@ def run_suite_3_temporal_and_phase_bursts() -> Dict:
                   f"blind={res['blind']['k_dec']:4d}, hard={res['hard_halo']['k_dec']:4d}, "
                   f"soft={res['soft_halo']['k_dec']:4d}, bayes={res['bayes_conv']['k_dec']:4d}, oracle={res['oracle']['k_dec']:4d}", flush=True)
 
-    print("[Suite 3B] Willow/Kurilovich-2026 Z-biased long-tail phase bursts (memory_x, up to 396 us)...", flush=True)
+    print("[Suite 3B] Willow-scale Z-biased long-tail phase bursts (memory_x, up to 396 us)...", flush=True)
     phase_rows = []
     phase_configs = [
         # (p_peak, tau_c, dur, d_list, shots)

@@ -1,8 +1,8 @@
 """
-Publication-Grade APS Vector Figure Generator for Paper A (v1.3.0)
-==================================================================
-Reads `data/paper_a_burst_results.json` and deterministically produces 5 publication-grade
-vector PDF + 300-DPI PNG figures in `figures/`:
+Vector figure generator for rotated surface-code burst decoding results.
+
+Reads `data/paper_a_burst_results.json` and generates 5 vector PDF and 300-DPI PNG
+figures in `figures/`:
   1. fig1_hard_halo_trap_vs_bayes.{pdf,png}
   2. fig2_soft_halo_llr_ucurve.{pdf,png}
   3. fig3_depolarizing_qp_tails.{pdf,png}
