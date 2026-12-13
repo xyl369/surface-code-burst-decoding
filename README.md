@@ -4,8 +4,21 @@
 **Version:** `1.3.0` (2026-12-06)  
 **Repository:** [https://github.com/xyl369/surface-code-burst-decoding](https://github.com/xyl369/surface-code-burst-decoding)  
 **Zenodo DOI (`v1.3.0`):** [10.5281/zenodo.24884881](https://doi.org/10.5281/zenodo.24884881) (Concept DOI: [10.5281/zenodo.24884880](https://doi.org/10.5281/zenodo.24884880))  
+**Preprint PDF:** [manuscript/main.pdf](manuscript/main.pdf)  
 **Companion System-Level Study:** [embodied-ftqc-bounds (`v2.2.0`)](https://github.com/xyl369/embodied-ftqc-bounds) ([Zenodo DOI: 10.5281/zenodo.24885016](https://doi.org/10.5281/zenodo.24885016))  
 **License:** MIT
+
+## Key Findings at a Glance
+
+- **Hard-erasure halos degrade under imperfect localization:** Shifting a hard-erasure halo by $1\,a_q$ lowers logical fidelity below burst-blind MWPM (`0.28x` at $r_b = 2.5\,a_q, d = 9$) and across all tested $Z$-biased phase tails (`0.06x`–`0.38x`).
+- **Soft halos and closed-form Bayesian marginalization stay robust:** Noncentral-$\chi^2_2$ / 2D Gaussian edge reweighting recovers `75%`–`96%` of oracle gain on phase tails and retains full accuracy under bounded `(W=24, S=12)` sliding-window updates (`3.24 KB/round` at $d=9$).
+- **Quiet-round false alarms set the real-time break-even floor:** Syndrome-triggered false alarms carry a `2.9x` selection bias (`10.3%` vs. `3.51%` unconditional failure for Hard-Halo), requiring $p_{\mathrm{FA}} \ll 10^{-6}$ with posterior amplitude capping or co-located phonon sensors at $\sim 1\,\mathrm{hr}^{-1}$ burst rates.
+
+![Hard-Halo Degradation vs. Soft-Halo and Bayesian Marginalization](figures/fig1_hard_halo_trap_vs_bayes.png)
+*Figure 1: Hard-erasure halo degradation under $|\delta\mathbf{r}| = 1\,a_q$ shift vs. Soft-Halo and noncentral-$\chi^2_2$ Bayesian marginalization across $(r_b, d)$.*
+
+![Quiet-Round False Alarms and Parameter Mismatch](figures/fig5_false_alarm_and_mismatch.png)
+*Figure 5: Quiet-round false-alarm failure rates, parameter-mismatch tolerance ($0.33\times$–$3\times$), and rare-event break-even trade-offs.*
 
 ## Overview
 
