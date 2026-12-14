@@ -2,11 +2,11 @@
 
 **Xiaoyi Li** · Independent researcher · [ORCID](https://orcid.org/0009-0000-0482-2376) · Preprint v1.3.0 · 6 December 2026
 
-[Read the preprint (PDF)](manuscript/main.pdf) · [Table II](manuscript/main.tex#L176-L196) · [Simulation data](data/paper_a_burst_results.json) · [Zenodo DOI](https://doi.org/10.5281/zenodo.24884881)
+[Read the preprint (PDF)](manuscript/main.pdf) · [Table 2](manuscript/main.tex#L176-L196) · [Simulation data](data/paper_a_burst_results.json) · [Zenodo DOI](https://doi.org/10.5281/zenodo.24884881)
 
 **When a burst is mislocated, does expanding the assumed damaged region help?** In these rotated surface-code simulations, the answer changes with the burst radius and the code distance. The comparison holds the sampled syndromes and logical observables fixed across minimum-weight perfect matching (MWPM) decoders at each point.
 
-## Four comparisons from Table II
+## Four comparisons from Table 2
 
 Each row reports **logical failures in 60,000 paired shots**. Lower counts are better. In this Z-memory experiment, a central depolarizing disk acts for one known round with core probability 0.75 and background circuit error probability 0.001. The estimated center is shifted by one qubit spacing along the +45° diagonal. Radius is in qubit spacings.
 
@@ -37,11 +37,16 @@ To regenerate all five [figures](figures) from stored results, run `.venv/bin/py
 
 ## What can be inferred?
 
+**Scope clarification for v1.3.0 · 14 December 2026.** Table 2 shows selected settings. Across the full [21-point disk sweep](data/paper_a_burst_results.json#L382-L2273), Soft-Halo recorded fewer failures than blind matching at 17 points and more at four. Gaussian marginalization recorded fewer at 17, more at three and tied at one. At every point with a higher count, the reported 95% gain interval includes 1. The data support neither a guarantee of improvement nor a conclusion of equivalence.
+
+For the Z-biased tails in Table 4, the reported hard-erasure gain range of 0.06–0.38 refers to distances 9 and 11. Over all 21 phase-tail settings in Suite 3B, including distances 7 and 13, the point estimates span approximately 0.065–0.899. Gain means the blind failure count divided by the candidate failure count on the same shots.
+
+
 - **Unknown location.** Suite 2C varies the impact center and localization noise over 100 sites. Site variation and finite shot noise both enter the cluster bootstrap.
 - **Extended bursts.** Suites 3A and 3B model depolarizing tails and localized Z-biased phase noise. The [companion resource model](https://github.com/xyl369/embodied-ftqc-bounds) uses the dual-basis baseline fits and selected 198 μs phase-tail curves from these simulations.
 - **Unknown onset.** Suite 4C evaluates triggering and decoding together. At the high threshold, one false alarm occurred in 500,000 quiet Z-memory windows and one in 100,000 quiet X-memory windows. A false trigger need not cause a logical error. Establishing a net benefit at low event rates requires the signed difference in errors on all quiet windows as well as burst windows, with independent validation of trigger settings.
 
-The paper complements work on [time-localized error bursts](https://arxiv.org/abs/2406.18897), [detection and rollback in Q3DE](https://arxiv.org/abs/2501.00331), and [iterative inference under correlated noise](https://arxiv.org/abs/2603.18231). Table II compares the specified MWPM weighting rules within one simulation framework. It does not benchmark those external systems or measure hardware performance.
+The paper complements work on [time-localized error bursts](https://arxiv.org/abs/2406.18897), [detection and rollback in Q3DE](https://arxiv.org/abs/2501.00331), and [iterative inference under correlated noise](https://arxiv.org/abs/2603.18231). Table 2 compares the specified MWPM weighting rules within one simulation framework. It does not benchmark those external systems or measure hardware performance.
 
 ## Citation and disclosures
 

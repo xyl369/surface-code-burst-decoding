@@ -1,4 +1,4 @@
-"""Replay four selected Table II points using the v1.3.0 simulation functions.
+"""Replay four selected Table 2 points using the v1.3.0 simulation functions.
 
 From the repository root run .venv/bin/python examples/replay_table_ii.py.
 No files are written. Counts can vary across Stim releases and CPU architectures.
