@@ -1,8 +1,22 @@
 # Surface-code decoding under imperfect burst localization
 
-**Xiaoyi Li** · Independent researcher · [ORCID](https://orcid.org/0009-0000-0482-2376) · Preprint v1.3.0 · 6 December 2026
+**Xiaoyi Li** · Independent researcher · [ORCID](https://orcid.org/0009-0000-0482-2376)
 
-[Read the preprint (PDF)](manuscript/main.pdf) · [Table 2](manuscript/main.tex#L176-L196) · [Simulation data](data/paper_a_burst_results.json) · [Zenodo DOI](https://doi.org/10.5281/zenodo.24884881)
+## Revised preprint · v1.4.0 · Archived 17 December 2026
+
+**[When Spatial Reweighting Helps or Hurts Surface-Code Decoding under Error Bursts](https://doi.org/10.5281/zenodo.25320725)**
+
+[Read the paper (PDF)](https://zenodo.org/records/25320725/files/Spatial_Reweighting_SurfaceCode_Bursts.pdf) · [Verification package (ZIP)](https://zenodo.org/records/25320725/files/Spatial_Reweighting_SurfaceCode_Bursts_verification.zip) · [DOI 10.5281/zenodo.25320725](https://doi.org/10.5281/zenodo.25320725)
+
+In a distance-9 simulation with a single-round depolarizing burst, changing only the direction of a one-spacing offset reversed the effect of hard padding under ordinary matching. On the same 60,000 records, ordinary matching gave **446 logical failures for a +x shift and 857 for a +y shift**, compared with 582 for blind matching. With correlated matching, both counts exceeded their corresponding blind baseline.
+
+The Zenodo ZIP includes the revised manuscript source, matched controls and verification scripts. Start with its `README.md` for Section 6 and `probes/README.md` for Appendix B. The package reuses the original simulator from [commit `6a73b8b`](https://github.com/xyl369/surface-code-burst-decoding/tree/6a73b8b561585914bdf69df1df485f10a5cd39ff).
+
+## Repository contents · v1.3.0 · 6 December 2026
+
+This checkout, its GitHub release and [citation metadata](CITATION.cff) cover the earlier version of the same study. The example below replays four original Table 2 settings. Use the v1.4.0 ZIP above for the new directional comparisons.
+
+[Earlier paper (PDF)](manuscript/main.pdf) · [Table 2](manuscript/main.tex#L176-L196) · [Simulation data](data/paper_a_burst_results.json) · [DOI 10.5281/zenodo.24884881](https://doi.org/10.5281/zenodo.24884881)
 
 **When a burst is mislocated, does expanding the assumed damaged region help?** In these rotated surface-code simulations, the answer changes with the burst radius and the code distance. The comparison holds the sampled syndromes and logical observables fixed across minimum-weight perfect matching (MWPM) decoders at each point.
 
@@ -39,9 +53,7 @@ To regenerate all five [figures](figures) from stored results, run `.venv/bin/py
 
 **Scope clarification for v1.3.0 · 14 December 2026.** Table 2 shows selected settings. Across the full [21-point disk sweep](data/paper_a_burst_results.json#L382-L2273), Soft-Halo recorded fewer failures than blind matching at 17 points and more at four. Gaussian marginalization recorded fewer at 17, more at three and tied at one. At every point with a higher count, the reported 95% gain interval includes 1. The data support neither a guarantee of improvement nor a conclusion of equivalence.
 
-**Erratum for the archived v1.3.0 PDF · 15 December 2026.** The Hard-Erasure gain range of 0.06–0.38 reported for Z-biased phase tails (Table 4) applies to the 12 settings at distances 9 and 11. Across all 21 Suite 3B settings, including distances 7 and 13, the point estimates span approximately 0.065–0.899. Gain means the blind failure count divided by the candidate failure count on the same shots. The 2.9-fold and 37-fold comparisons on page 11 also change the timing and spatial priors, so they cannot isolate the effect of trigger selection. The windowed and monolithic decoders on page 12 each had 178 failures in 10,000 trials; agreement on individual predictions was not tested. The Zenodo record is left unchanged.
-
-This repository preserves the archived v1.3.0 codebase, seeds, and simulation data ([commit `6a73b8b`](https://github.com/xyl369/surface-code-burst-decoding/tree/6a73b8b561585914bdf69df1df485f10a5cd39ff) / [Zenodo v1.3.0](https://doi.org/10.5281/zenodo.24884881)). Supplementary matched controls prepared for the revised manuscript (*When Spatial Reweighting Helps or Hurts Surface-Code Decoding under Error Bursts*, 15 December 2026) are maintained separately and available upon request.
+**Erratum for the archived v1.3.0 PDF · 15 December 2026.** The Hard-Erasure gain range of 0.06–0.38 reported for Z-biased phase tails (Table 4) applies to the 12 settings at distances 9 and 11. Across all 21 Suite 3B settings, including distances 7 and 13, the point estimates span approximately 0.065–0.899. Gain means the blind failure count divided by the candidate failure count on the same shots. The 2.9-fold and 37-fold comparisons on page 11 also change the timing and spatial priors, so they cannot isolate the effect of trigger selection. The windowed and monolithic decoders on page 12 each had 178 failures in 10,000 trials. Agreement on individual predictions was not tested. The [v1.3.0 Zenodo description](https://doi.org/10.5281/zenodo.24884881) includes this correction as of 17 December. The archived files are unchanged.
 
 - **Unknown location.** Suite 2C varies the impact center and localization noise over 100 sites. Site variation and finite shot noise both enter the cluster bootstrap.
 - **Extended bursts.** Suites 3A and 3B model depolarizing tails and localized Z-biased phase noise. The [v2.2.0 resource model](https://github.com/xyl369/embodied-ftqc-bounds#where-decoding-enters-the-model) uses the dual-basis baseline fits and selected 198 μs phase-tail curves from these simulations.
@@ -51,6 +63,8 @@ The paper complements work on [time-localized error bursts](https://arxiv.org/ab
 
 ## Citation and disclosures
 
-Xiaoyi Li, *Soft-Halo and Bayesian-Marginalized Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes*, v1.3.0. [Version DOI](https://doi.org/10.5281/zenodo.24884881) · [All versions](https://doi.org/10.5281/zenodo.24884880) · [BibTeX references](manuscript/references.bib) · [Citation metadata](CITATION.cff)
+For the revised paper and its verification package, cite Xiaoyi Li, *When Spatial Reweighting Helps or Hurts Surface-Code Decoding under Error Bursts*, v1.4.0. [Version DOI](https://doi.org/10.5281/zenodo.25320725)
+
+For the original code and data in this repository, cite Xiaoyi Li, *Soft-Halo and Bayesian-Marginalized Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes*, v1.3.0. [Version DOI](https://doi.org/10.5281/zenodo.24884881) · [All versions](https://doi.org/10.5281/zenodo.24884880) · [BibTeX references](manuscript/references.bib) · [Citation metadata](CITATION.cff)
 
 The author reports no external funding and no competing financial or non-financial interests. The repository is released under the [MIT License](LICENSE).
