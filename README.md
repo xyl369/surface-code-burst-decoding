@@ -2,7 +2,21 @@
 
 **Xiaoyi Li** · Independent researcher · [ORCID](https://orcid.org/0009-0000-0482-2376)
 
-## Revised preprint · v1.4.0 · Archived 17 December 2026
+## Current preprint · v1.5.0 · 23 Dec 2026
+
+**[When does averaging over possible burst locations help surface-code decoding?](https://doi.org/10.5281/zenodo.25559772)**
+
+[Preprint PDF](https://zenodo.org/records/25559772/files/Paper-A-v1.5.0.pdf) · [Reproducibility package](https://zenodo.org/records/25559772/files/Reproducibility.zip) · [LaTeX source](https://zenodo.org/records/25559772/files/Manuscript-Source.zip) · [Zenodo 10.5281/zenodo.25559772](https://doi.org/10.5281/zenodo.25559772)
+
+In a distance-9 surface-code simulation, the same 12,000 phase-burst records were decoded using ordinary matching. When the location estimate was correct, averaging over possible centers increased logical failures from 699 to 758 compared with direct placement. With the estimate shifted two lattice pitches along +x, averaging reduced failures from 1,187 to 1,102. With an equal shift along +y, direct placement gave 781 failures and averaging gave 802. The +y difference was inconclusive.
+
+A separate disk experiment compared both updates with static matching. Both lost to static matching for vertical displacements in a Z memory and horizontal displacements in an X memory at distance 9. These simulations leave the net benefit at low burst rates unresolved.
+
+The Zenodo reproducibility package includes simulation drivers, paired outcomes and statistical checks for v1.5.0. The code and data in this checkout reproduce the original v1.3.0 study.
+
+**Author contribution and AI use.** Xiaoyi Li defined the research question, requested the comparisons and follow-up checks, and critically reviewed the results and their limitations. OpenAI Codex helped propose and run the experiments, derive the counterexample, analyze results, prepare figures and draft the text. Google Antigravity assisted with physical interpretations, cross-checks and revision. Both tools assisted with literature and reference checks. Li takes responsibility for the manuscript. [Full disclosure, p. 8](https://zenodo.org/records/25559772/files/Paper-A-v1.5.0.pdf#page=8)
+
+## Earlier preprint · v1.4.0 · Archived 17 December 2026
 
 **[When Spatial Reweighting Helps or Hurts Surface-Code Decoding under Error Bursts](https://doi.org/10.5281/zenodo.25320725)**
 
@@ -14,7 +28,7 @@ The Zenodo ZIP includes the revised manuscript source, matched controls and veri
 
 ## Repository contents · v1.3.0 · 6 December 2026
 
-This checkout, its GitHub release and [citation metadata](CITATION.cff) cover the earlier version of the same study. The example below replays four original Table 2 settings. Use the v1.4.0 ZIP above for the new directional comparisons.
+This checkout, its GitHub release and [citation metadata](CITATION.cff) cover the earlier version of the same study. The example below replays four original Table 2 settings. Use the Zenodo package for the version you want to reproduce.
 
 [Earlier paper (PDF)](manuscript/main.pdf) · [Table 2](manuscript/main.tex#L176-L196) · [Simulation data](data/paper_a_burst_results.json) · [DOI 10.5281/zenodo.24884881](https://doi.org/10.5281/zenodo.24884881)
 
@@ -63,7 +77,9 @@ The paper complements work on [time-localized error bursts](https://arxiv.org/ab
 
 ## Citation and disclosures
 
-For the revised paper and its verification package, cite Xiaoyi Li, *When Spatial Reweighting Helps or Hurts Surface-Code Decoding under Error Bursts*, v1.4.0. [Version DOI](https://doi.org/10.5281/zenodo.25320725)
+For v1.5.0 and its reproducibility package, cite Xiaoyi Li, *When does averaging over possible burst locations help surface-code decoding?* [Version DOI](https://doi.org/10.5281/zenodo.25559772)
+
+For v1.4.0 and its verification package, cite Xiaoyi Li, *When Spatial Reweighting Helps or Hurts Surface-Code Decoding under Error Bursts*, v1.4.0. [Version DOI](https://doi.org/10.5281/zenodo.25320725)
 
 For the original code and data in this repository, cite Xiaoyi Li, *Soft-Halo and Bayesian-Marginalized Decoding of Spatiotemporally Correlated Error Bursts under Imperfect Localization in Rotated Surface Codes*, v1.3.0. [Version DOI](https://doi.org/10.5281/zenodo.24884881) · [All versions](https://doi.org/10.5281/zenodo.24884880) · [BibTeX references](manuscript/references.bib) · [Citation metadata](CITATION.cff)
 
