@@ -2,19 +2,21 @@
 
 **Xiaoyi Li** · Independent researcher · [ORCID](https://orcid.org/0009-0000-0482-2376)
 
-## Current preprint · v1.5.0 · 23 Dec 2026
+## Current preprint · v1.5.1 · 24 Dec 2026
 
-**[When does averaging over possible burst locations help surface-code decoding?](https://doi.org/10.5281/zenodo.25559772)**
+**[When does averaging over possible burst locations help surface-code decoding?](https://doi.org/10.5281/zenodo.25595026)**
 
-[Preprint PDF](https://zenodo.org/records/25559772/files/Paper-A-v1.5.0.pdf) · [Reproducibility package](https://zenodo.org/records/25559772/files/Reproducibility.zip) · [LaTeX source](https://zenodo.org/records/25559772/files/Manuscript-Source.zip) · [Zenodo 10.5281/zenodo.25559772](https://doi.org/10.5281/zenodo.25559772)
+[Preprint PDF](https://zenodo.org/records/25595026/files/Paper-A-v1.5.1.pdf) · [Reproducibility package](https://zenodo.org/records/25595026/files/Reproducibility.zip) · [LaTeX source](https://zenodo.org/records/25595026/files/Manuscript-Source.zip) · [Zenodo 10.5281/zenodo.25595026](https://doi.org/10.5281/zenodo.25595026)
 
-In a distance-9 surface-code simulation, the same 12,000 phase-burst records were decoded using ordinary matching. When the location estimate was correct, averaging over possible centers increased logical failures from 699 to 758 compared with direct placement. With the estimate shifted two lattice pitches along +x, averaging reduced failures from 1,187 to 1,102. With an equal shift along +y, direct placement gave 781 failures and averaging gave 802. The +y difference was inconclusive.
+We applied ordinary matching to the same 12,000 phase-burst records at distance 9. With an accurate location estimate, averaging over possible centers gave 758 logical failures, compared with 699 for direct placement. Shifting the estimate two lattice pitches along +x gave 1,187 failures with direct placement and 1,102 with averaging. The corresponding counts for +y were 781 and 802. The +y difference was inconclusive.
 
-A separate disk experiment compared both updates with static matching. Both lost to static matching for vertical displacements in a Z memory and horizontal displacements in an X memory at distance 9. These simulations leave the net benefit at low burst rates unresolved.
+A separate distance-9 simulation held the location estimate and elementary channel marginals fixed across two sampling models. When each channel drew its center independently, averaging increased the logical failure rate for phase bursts by 0.210 percentage points at a one-pitch offset and reduced it by 0.330 percentage points at two pitches. For a one-round disk at two pitches, direct placement gave fewer failures with a shared center and averaging gave fewer with independent draws.
 
-The Zenodo reproducibility package includes simulation drivers, paired outcomes and statistical checks for v1.5.0. The code and data in this checkout reproduce the original v1.3.0 study.
+In a separate test of the shared-center disk at distance 9 and a two-pitch offset, both updates lost to static matching for vertical displacements in a Z memory and horizontal displacements in an X memory. These simulations leave the net benefit at low burst rates unresolved.
 
-**Author contribution and AI use.** Xiaoyi Li defined the research question, requested the comparisons and follow-up checks, and critically reviewed the results and their limitations. OpenAI Codex helped propose and run the experiments, derive the counterexample, analyze results, prepare figures and draft the text. Google Antigravity assisted with physical interpretations, cross-checks and revision. Both tools assisted with literature and reference checks. Li takes responsibility for the manuscript. [Full disclosure, p. 8](https://zenodo.org/records/25559772/files/Paper-A-v1.5.0.pdf#page=8)
+Version 1.5.1 clarifies the offsets in Table II and distinguishes the number of nonzero contrasts in Table V from the total number of shots. The simulation data, numerical results and reproducibility package are unchanged from [v1.5.0](https://doi.org/10.5281/zenodo.25559772). The Zenodo package includes simulation drivers, paired outcomes and statistical checks. The code and data in this checkout reproduce the original v1.3.0 study.
+
+**Author contribution and AI use.** Xiaoyi Li defined the research question and critically reviewed the arguments, results and limitations. At his request, the study compared decoding rules under uncertain localization and included further checks of the physical interpretation and numerical results. OpenAI Codex helped propose and run the simulations, derive the counterexample, analyze results, prepare figures and draft and revise the text. Google Antigravity assisted with physical interpretations, cross-checks and revision. Both tools assisted with literature searches and reference checks. Li takes responsibility for the manuscript. [Full disclosure, p. 8](https://zenodo.org/records/25595026/files/Paper-A-v1.5.1.pdf#page=8)
 
 ## Earlier preprint · v1.4.0 · Archived 17 December 2026
 
@@ -77,7 +79,9 @@ The paper complements work on [time-localized error bursts](https://arxiv.org/ab
 
 ## Citation and disclosures
 
-For v1.5.0 and its reproducibility package, cite Xiaoyi Li, *When does averaging over possible burst locations help surface-code decoding?* [Version DOI](https://doi.org/10.5281/zenodo.25559772)
+For the current preprint, cite Xiaoyi Li, *When does averaging over possible burst locations help surface-code decoding?* [v1.5.1](https://doi.org/10.5281/zenodo.25595026).
+
+For the simulation data and software, see the [v1.5.0 archive](https://doi.org/10.5281/zenodo.25559772) cited in reference [25] of the preprint.
 
 For v1.4.0 and its verification package, cite Xiaoyi Li, *When Spatial Reweighting Helps or Hurts Surface-Code Decoding under Error Bursts*, v1.4.0. [Version DOI](https://doi.org/10.5281/zenodo.25320725)
 
